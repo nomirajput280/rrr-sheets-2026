@@ -99,7 +99,7 @@ export async function mount(view, params) {
       if (i) pdf.addPage();
       pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pw, c.height * pw / c.width);
     }
-    pdf.save((name || 'document') + '.pdf');
+    download((name || 'document') + '.pdf', pdf.output('blob'));
   };
 
   const ribbon = h('div', { class: 'ribbon' },

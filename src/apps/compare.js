@@ -92,7 +92,7 @@ export async function mount(view) {
     if (!diffRows.length) return toast('Run a sheet comparison first');
     const aoa = [['Status', 'Changed columns', ...Array.from({ length: Math.max(...diffRows.map((d) => (d.b || d.a).length)) }, (_, i) => 'Col ' + (i + 1))]];
     diffRows.forEach((d) => aoa.push([d.status, (d.cells || []).map((c) => c + 1).join(' '), ...(d.status === 'chg' ? d.b.map((v, c) => (d.cells.includes(c) ? `${d.a[c] ?? ''} → ${v}` : v)) : d.b || d.a)]));
-    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Diff'); XLSX.writeFile(wb, 'comparison.xlsx');
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Diff'); download('comparison.xlsx', new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]));
   };
   const sheetUI = h('div', { style: 'display:none' },
     h('div', { class: 'cmp-inputs' }, h('div', { class: 'card' }, h('b', {}, 'A · Original sheet'), h('div', { class: 'row' }, btn('📂 Load CSV/XLSX', () => loadSheet('a')), info.a)), h('div', { class: 'card' }, h('b', {}, 'B · Changed sheet'), h('div', { class: 'row' }, btn('📂 Load CSV/XLSX', () => loadSheet('b')), info.b))),

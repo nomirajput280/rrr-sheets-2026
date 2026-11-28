@@ -391,8 +391,8 @@ export async function mount(view, params) {
     }
     return wb;
   }
-  const exportXlsx = () => XLSX.writeFile(toWorkbook(), (name || 'workbook') + '.xlsx', { compression: true });
-  const exportOds = () => XLSX.writeFile(toWorkbook(), (name || 'workbook') + '.ods');
+  const exportXlsx = () => download((name || 'workbook') + '.xlsx', new Blob([XLSX.write(toWorkbook(), { type: 'array', bookType: 'xlsx', compression: true })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  const exportOds = () => download((name || 'workbook') + '.ods', new Blob([XLSX.write(toWorkbook(), { type: 'array', bookType: 'ods' })], { type: 'application/vnd.oasis.opendocument.spreadsheet' }));
   const exportCsv = () => { const wb = toWorkbook(); download(`${name || 'sheet'}-${S().name}.csv`, '\ufeff' + XLSX.utils.sheet_to_csv(wb.Sheets[S().name]), 'text/csv'); };
 
   async function insertFn() {

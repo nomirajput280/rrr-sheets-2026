@@ -5,3 +5,4 @@ electron/dist/
 android/app/build/
 android/.gradle/
 *.log
+keys/

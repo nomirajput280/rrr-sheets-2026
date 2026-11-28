@@ -1,0 +1,76 @@
+{
+  "name": "rrr-sheets-2026",
+  "productName": "RRR Sheets 2026",
+  "version": "1.0.0",
+  "description": "RRR Sheets 2026 - free offline office suite by RRR Tech Limited",
+  "author": {
+    "name": "RRR Tech Limited",
+    "email": "support@rrrtech.example"
+  },
+  "homepage": "https://rrr-sheets-2026.pages.dev",
+  "license": "GPL-3.0-or-later",
+  "main": "main.cjs",
+  "scripts": {
+    "copy-web": "rm -rf app && cp -r ../dist app && rm -rf app/downloads",
+    "start": "npm run copy-web && electron .",
+    "dist:linux": "npm run copy-web && electron-builder --linux AppImage",
+    "dist:win": "npm run copy-web && electron-builder --win nsis",
+    "dist:mac": "npm run copy-web && electron-builder --mac dmg"
+  },
+  "build": {
+    "appId": "com.rrrtech.sheets2026",
+    "productName": "RRR Sheets 2026",
+    "copyright": "Copyright © 2026 RRR Tech Limited",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "app/**/*",
+      "package.json"
+    ],
+    "artifactName": "RRR-Sheets-2026-${version}-${os}-${arch}.${ext}",
+    "fileAssociations": [],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office",
+      "icon": "build/icon.png",
+      "synopsis": "Free offline office suite"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "RRR Sheets 2026",
+      "artifactName": "RRR-Sheets-2026-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon-1024.png"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

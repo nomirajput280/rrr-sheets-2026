@@ -1,0 +1,49 @@
+PASS  portal: 8 app launchers 
+PASS  docs: bold + table inserted 
+PASS  docs: export .docx contains text + table Untitled.docx
+PASS  docs: re-import .docx (mammoth) 
+PASS  docs: export PDF 
+PASS  docs: save to library 
+PASS  sheets: demo formula D2 = 1500 
+PASS  sheets: SUM grand total = 7180 
+PASS  sheets: typed =AVERAGE(B2:B5) → 12.25 
+PASS  sheets: dependent recalculation 
+PASS  sheets: chart inserted 
+PASS  sheets: sort desc by Qty (formulas follow rows) 
+PASS  sheets: export .xlsx keeps formulas {"t":"n","v":7380,"f":"SUM(D2:D5)","w":"Rs 7,380"}
+PASS  sheets: import CSV 
+PASS  sheets: AutoSum 
+PASS  sheets: add sheet 
+PASS  sheets: save workbook 
+PASS  slides: add slide 
+PASS  slides: add text box 
+PASS  slides: drag moves element 
+PASS  slides: export .pptx 
+PASS  slides: presenter mode opens/closes 
+PASS  slides: export PDF 
+PASS  publisher: template applied (2 pages) 
+PASS  publisher: export PNG 
+PASS  publisher: export PDF 
+PASS  base: sample tables 
+PASS  base: JOIN query result 
+PASS  base: create table + form entry 
+PASS  base: download .sqlite 
+PASS  developer: live preview renders 
+PASS  developer: console capture 
+PASS  developer: macro runs on saved workbook > Done. Rows processed: 4 | ✔ Saved to "Sales test (macro)". Open in RRR Sheets →
+PASS  compare: text diff 
+PASS  compare: sheet diff (changed/added/removed) 
+PASS  compare: export report 
+PASS  ai: 8 provider cards https://aimarkaz.xyz/ https://chatgpt.com/ https://grok.com/ https://gemini.google.com/ https://chat.deepseek.com/ https://www.meta.ai/ https://claude.ai/ https://www.notion.so/
+PASS  download page 
+PASS  about page 
+PASS  urdu toggle 
+PASS  portal: recent files listed 
+PASS  offline: sheets loads 
+PASS  offline: docs loads 
+PASS  offline: slides loads 
+PASS  offline: base loads 
+PASS  offline: developer loads 
+PASS  mobile: no horizontal overflow on portal 
+FAIL  no external (CDN) requests https://rrr-sheets-2026.pages.dev
+PASS  no page errors 

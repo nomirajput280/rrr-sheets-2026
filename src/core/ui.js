@@ -24,6 +24,7 @@ export function toast(msg, ms = 2200) {
 
 export function download(name, data, type = 'application/octet-stream') {
   const blob = data instanceof Blob ? data : new Blob([data], { type });
+  if (window.Capacitor?.isNativePlatform?.()) return nativeSave(name, blob);
   const a = h('a', { href: URL.createObjectURL(blob), download: name });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -119,3 +120,15 @@ export function fileBar(app, ctx) {
 }
 
 export function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// Android / iOS (Capacitor): save to app Documents and open the share sheet
+async function nativeSave(name, blob) {
+  try {
+    const [{ Filesystem, Directory }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
+    const b64 = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+    let res;
+    try { res = await Filesystem.writeFile({ path: 'RRR Sheets/' + name, data: b64, directory: Directory.Documents, recursive: true }); toast('Saved: Documents/RRR Sheets/' + name, 3500); }
+    catch { res = await Filesystem.writeFile({ path: name, data: b64, directory: Directory.Cache, recursive: true }); }
+    await Share.share({ title: name, url: res.uri, dialogTitle: 'Share or open ' + name }).catch(() => {});
+  } catch (e) { console.error(e); toast('Could not save file: ' + e.message, 4000); }
+}

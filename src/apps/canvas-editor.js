@@ -1,5 +1,5 @@
 // Shared page/slide canvas editor used by RRR Slides and RRR Publisher.
-import { h, btn, sel, group, fileBar, pickFile, toast, uidLocal } from './ce-util.js';
+import { h, btn, sel, group, fileBar, pickFile, toast, uidLocal, download } from './ce-util.js';
 
 export const SHAPES = {
   rect: () => '<rect x="0" y="0" width="100" height="100" vector-effect="non-scaling-stroke"/>',
@@ -54,7 +54,7 @@ export async function exportPdf(doc, name) {
     if (i) pdf.addPage([doc.w, doc.h], doc.w > doc.h ? 'l' : 'p');
     pdf.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, doc.w, doc.h);
   }
-  pdf.save(name + '.pdf');
+  download(name + '.pdf', pdf.output('blob'));
 }
 
 export function createEditor(view, params, cfg) {

@@ -8,7 +8,7 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   const ctx = await b.newContext({ viewport: { width: 1400, height: 900 }, acceptDownloads: true });
   const pg = await ctx.newPage();
   const errs = []; pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
-  const external = new Set(); pg.on('request', (r) => { const u = new URL(r.url()); if (!['localhost', '127.0.0.1'].includes(u.hostname) && u.protocol.startsWith('http')) external.add(u.origin); });
+  const external = new Set(); pg.on('request', (r) => { const u = new URL(r.url()); if (!['localhost', '127.0.0.1', new URL(BASE).hostname].includes(u.hostname) && u.protocol.startsWith('http')) external.add(u.origin); });
   const dl = async (fn) => { const [d] = await Promise.all([pg.waitForEvent('download', { timeout: 30000 }), fn()]); const p = path.join(OUT, d.suggestedFilename()); await d.saveAs(p); return p; };
   const upload = async (fn, file) => { const [fc] = await Promise.all([pg.waitForEvent('filechooser'), fn()]); await fc.setFiles(file); };
   const btn = (text) => pg.locator('button', { hasText: text }).first();

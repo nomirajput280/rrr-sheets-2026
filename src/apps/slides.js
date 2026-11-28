@@ -62,7 +62,7 @@ async function exportPptx(doc, name) {
       else if (e.type === 'image') s.addImage({ data: e.src, ...box, sizing: e.fit === 'cover' ? { type: 'cover', w: box.w, h: box.h } : undefined });
     }
   }
-  await pptx.writeFile({ fileName: name + '.pptx' });
+  download(name + '.pptx', await pptx.write({ outputType: 'blob' }));
 }
 async function pageBgImage(doc, p) { const c = await pageToCanvas(doc, { bg: p.bg, els: [] }, 1); return c.toDataURL('image/png'); }
 

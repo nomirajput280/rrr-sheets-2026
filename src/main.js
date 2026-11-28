@@ -105,6 +105,6 @@ window.addEventListener('hashchange', route);
 route();
 
 // Service worker (only on http(s), not in Electron file://)
-if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !import.meta.env.DEV) {
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !import.meta.env.DEV && !window.Capacitor?.isNativePlatform?.()) {
   import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true, onOfflineReady() { toast(t('offlineReady')); } })).catch(() => {});
 }
