@@ -6,3 +6,6 @@ android/app/build/
 android/.gradle/
 *.log
 keys/
+releases/
+electron/app/
+public/downloads/*.apk

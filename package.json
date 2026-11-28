@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview --port 4173"
+    "preview": "vite preview --port 4173",
+    "android:sync": "vite build && cap sync android && rm -rf android/app/src/main/assets/public/downloads",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleRelease",
+    "ios:sync": "vite build && cap sync ios && rm -rf ios/App/App/public/downloads",
+    "test": "node test/smoke.cjs"
   },
   "keywords": [],
   "author": "RRR Tech Limited",

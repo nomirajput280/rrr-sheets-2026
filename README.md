@@ -46,14 +46,14 @@ npm run dist:mac     # macOS .dmg (must run on a Mac)
 
 ## Android (Capacitor, `android/`)
 ```bash
-npm run build && npx cap sync android
+npm run android:sync
 cd android && ./gradlew assembleRelease   # signed with keys/keystore.properties if present
 ./gradlew bundleRelease                   # .aab for Google Play
 ```
 Needs JDK 21 and Android SDK (ANDROID_HOME). Exports on Android are saved to Documents/RRR Sheets and the share sheet opens.
 
 ## iOS (Capacitor, `ios/`) – needs a Mac + Xcode + Apple Developer account
-1. On a Mac: `npm install && npm run build && npx cap sync ios && npx cap open ios`.
+1. On a Mac: `npm install && npm run ios:sync && npx cap open ios`.
 2. In Xcode select the **App** target → Signing & Capabilities → choose your Team (Apple Developer account), bundle id `com.rrrtech.sheets2026`.
 3. Product → Archive → Distribute App → App Store Connect (TestFlight / App Store).
 Until then, iPhone users can install the PWA: Safari → Share → Add to Home Screen.
