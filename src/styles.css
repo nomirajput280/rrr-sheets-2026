@@ -200,3 +200,5 @@ td.c-chg small{display:block;color:#a16207;text-decoration:line-through}
 .sidepanel input[type=number],.sidepanel select,.sidepanel input[type=text]{width:100%;min-width:0}
 .sidepanel input[type=color]{width:100%;height:30px;padding:2px}
 .sidepanel .row:has(button){flex-wrap:wrap}
+#topbar .brand span{white-space:nowrap}
+@media (max-width:760px){#topbar{gap:6px;padding:6px 8px}#topbar .brand small{display:none}.topnav a{padding:6px 6px}}

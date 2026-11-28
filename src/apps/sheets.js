@@ -104,7 +104,7 @@ export async function mount(view, params) {
     for (let c = 0; c < s.cols; c++) {
       const th = h('th', { 'data-c': c, style: 'position:sticky' }, colName(c));
       const rz = h('div', { class: 'colresize' });
-      rz.addEventListener('mousedown', (e) => { e.stopPropagation(); const x0 = e.clientX, w0 = s.colW[c] || 90; const mv = (ev) => { s.colW[c] = Math.max(30, w0 + ev.clientX - x0); cg.children[c + 1].style.width = s.colW[c] + 'px'; }; const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); });
+      rz.addEventListener('mousedown', (e) => { e.stopPropagation(); const x0 = e.clientX, w0 = s.colW[c] || 90; const mv = (ev) => { s.colW[c] = Math.max(30, w0 + ev.clientX - x0); cg.children[c + 1].style.width = s.colW[c] + 'px'; let tw = 46; for (let k = 0; k < s.cols; k++) tw += s.colW[k] || 90; table.style.width = tw + 'px'; }; const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); });
       th.append(rz);
       th.addEventListener('mousedown', () => { sel = { r1: 0, c1: c, r2: s.rows - 1, c2: c }; act = { r: 0, c }; paintSel(); syncBar(); });
       thr.append(th);
@@ -117,6 +117,7 @@ export async function mount(view, params) {
       tbody.append(tr);
     }
     table.append(cg, h('thead', {}, thr), tbody);
+    let tw = 46; for (let c = 0; c < s.cols; c++) tw += s.colW[c] || 90; table.style.width = tw + 'px';
     refresh(); paintSel(); renderTabs(); renderCharts();
   }
   const td = (r, c) => table.tBodies[0]?.rows[r]?.cells[c + 1];
