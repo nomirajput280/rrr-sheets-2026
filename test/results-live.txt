@@ -45,5 +45,5 @@ PASS  offline: slides loads
 PASS  offline: base loads 
 PASS  offline: developer loads 
 PASS  mobile: no horizontal overflow on portal 
-FAIL  no external (CDN) requests https://rrr-sheets-2026.pages.dev
+PASS  no external (CDN) requests 
 PASS  no page errors 
