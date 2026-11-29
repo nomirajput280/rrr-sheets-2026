@@ -45,7 +45,7 @@ async function rateLimit(env, k, max, ttlSec) {
 
 async function getContent(env) {
   const out = structuredClone(DEFAULT_CONTENT);
-  try { const { results } = await env.DB.prepare('SELECT k, v FROM content').all(); for (const r of results) { try { out[r.k] = JSON.parse(r.v); } catch {} } } catch {}
+  try { const { results } = await env.DB.prepare('SELECT k, v FROM content').all(); for (const r of results) { if (r.k.startsWith('__')) continue; try { out[r.k] = JSON.parse(r.v); } catch {} } } catch {}
   return out;
 }
 
@@ -112,7 +112,7 @@ async function api(req, env, url) {
     return json({ ok: true }, 200, ch);
   }
   if (p === '/api/content' && m === 'GET') {
-    const c = await getContent(env); delete c.__admin_pass_hash;
+    const c = await getContent(env); delete c.__admin_pass_hash; delete c.seo;
     if (c.stats?.showDownloadCount) { const t = await env.DB.prepare('SELECT COUNT(*) n FROM downloads').first(); c.downloadsTotal = t.n; }
     return json(c, 200, { ...ch, 'cache-control': 'no-cache' });
   }
@@ -170,7 +170,7 @@ async function api(req, env, url) {
       for (const [k, v] of Object.entries(b)) { if (!allowed.includes(k)) continue; await env.DB.prepare('INSERT OR REPLACE INTO content (k, v, updated) VALUES (?,?,?)').bind(k, JSON.stringify(v), Date.now()).run(); }
       return json({ ok: true });
     }
-    if (p === '/api/admin/content/reset' && m === 'POST') { const b = await req.json(); await env.DB.prepare('DELETE FROM content WHERE k=?').bind(String(b.key)).run(); return json({ ok: true }); }
+    if (p === '/api/admin/content/reset' && m === 'POST') { const b = await req.json(); if (!Object.keys(DEFAULT_CONTENT).includes(String(b.key))) return json({ error: 'bad key' }, 400); await env.DB.prepare('DELETE FROM content WHERE k=?').bind(String(b.key)).run(); return json({ ok: true }); }
     if (p === '/api/admin/password' && m === 'POST') {
       const b = await req.json(); if (!(await checkPassword(env, String(b.current || '')))) return json({ error: 'Current password is wrong.' }, 400);
       const np = String(b.next || ''); if (np.length < 12) return json({ error: 'Use at least 12 characters.' }, 400);
@@ -202,7 +202,15 @@ export default {
       }
       if (url.pathname === '/rrr-control' || url.pathname === '/rrr-control/') return new Response(ADMIN_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', ...SEC } });
       if (url.pathname === '/source') return Response.redirect(REPO, 302);
-      const res = await env.ASSETS.fetch(req);
+      const pth0 = url.pathname;
+      let seo = null;
+      if (env.DB && (pth0 === '/' || /^\/google[0-9a-z]+\.html$/.test(pth0))) { try { await ensureSchema(env); seo = (await getContent(env)).seo || null; } catch {} }
+      if (seo && pth0 !== '/' ) { const f = (seo.googleFile || '').trim(); if (f && '/' + f === pth0) return new Response('google-site-verification: ' + f, { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
+      let res = await env.ASSETS.fetch(req);
+      if (seo && pth0 === '/' && (seo.googleMeta || '').trim()) {
+        const v = seo.googleMeta.trim().replace(/[^A-Za-z0-9_\-]/g, '');
+        res = new HTMLRewriter().on('head', { element(el) { el.append(`<meta name="google-site-verification" content="${v}">`, { html: true }); } }).transform(res);
+      }
       const out = new Response(res.body, res); const hd = out.headers; const pth = url.pathname;
       hd.set('x-content-type-options', 'nosniff'); hd.set('referrer-policy', 'strict-origin-when-cross-origin'); hd.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
       if (pth.startsWith('/assets/')) hd.set('cache-control', 'public, max-age=31536000, immutable');
