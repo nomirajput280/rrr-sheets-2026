@@ -70,14 +70,58 @@ async function pbkdf2(password, saltB64, iter = 100000) {
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
   return b64u(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromB64u(saltB64), iterations: iter }, key, 256));
 }
+async function getPassHash(env) {
+  try { const r = await env.DB.prepare("SELECT v FROM content WHERE k='__admin_pass_hash'").first(); if (r) return JSON.parse(r.v); } catch {}
+  return null; // env.ADMIN_PASS_HASH is ignored: first-login setup is D1-only
+}
+async function hasPassword(env) { const s = await getPassHash(env); return !!(s && String(s).startsWith('pbkdf2$')); }
 async function checkPassword(env, password) {
-  let stored = env.ADMIN_PASS_HASH; // format: pbkdf2$iter$salt$hash
-  try { const r = await env.DB.prepare("SELECT v FROM content WHERE k='__admin_pass_hash'").first(); if (r) stored = JSON.parse(r.v); } catch {}
+  const stored = await getPassHash(env);
   if (!stored) return false;
   const [alg, iter, salt, hash] = stored.split('$'); if (alg !== 'pbkdf2') return false;
   const got = await pbkdf2(password, salt, +iter);
   let diff = got.length ^ hash.length; for (let i = 0; i < Math.min(got.length, hash.length); i++) diff |= got.charCodeAt(i) ^ hash.charCodeAt(i);
   return diff === 0;
+}
+async function setPassword(env, password) {
+  const salt = b64u(crypto.getRandomValues(new Uint8Array(16))); const iter = 100000;
+  await env.DB.prepare("INSERT OR REPLACE INTO content (k, v, updated) VALUES ('__admin_pass_hash', ?, ?)").bind(JSON.stringify(`pbkdf2$${iter}$${salt}$${await pbkdf2(password, salt, iter)}`), Date.now()).run();
+}
+function canEmail(env) { return !!(env.RESEND_API_KEY || env.EMAIL); }
+function normToken(t) { return String(t || '').replace(/[\s\-]/g, '').toUpperCase(); }
+function timingSafeEq(a, b) {
+  const A = enc.encode(String(a || '')), B = enc.encode(String(b || ''));
+  const n = Math.max(A.length, B.length, 1); let diff = A.length ^ B.length;
+  for (let i = 0; i < n; i++) diff |= (A[i] || 0) ^ (B[i] || 0);
+  return diff === 0;
+}
+async function checkSetupToken(env, token) {
+  if (!env.SETUP_TOKEN) return false;
+  return timingSafeEq(normToken(token), normToken(env.SETUP_TOKEN));
+}
+async function issueCode(env, purpose) {
+  const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+  const salt = b64u(crypto.getRandomValues(new Uint8Array(16)));
+  const hash = await pbkdf2(code, salt, 100000);
+  await env.DB.prepare("INSERT OR REPLACE INTO content (k, v, updated) VALUES ('__admin_code', ?, ?)").bind(JSON.stringify({ purpose, hash: `pbkdf2$100000$${salt}$${hash}`, exp: Date.now() + 15 * 60e3 }), Date.now()).run();
+  return code;
+}
+async function consumeCode(env, code, purpose) {
+  const row = await env.DB.prepare("SELECT v FROM content WHERE k='__admin_code'").first();
+  if (!row) return false;
+  let rec; try { rec = JSON.parse(row.v); } catch { return false; }
+  if (!rec || rec.purpose !== purpose || rec.exp < Date.now()) return false;
+  const [alg, iter, salt, hash] = rec.hash.split('$'); if (alg !== 'pbkdf2') return false;
+  const got = await pbkdf2(String(code || ''), salt, +iter);
+  let diff = got.length ^ hash.length; for (let i = 0; i < Math.min(got.length, hash.length); i++) diff |= got.charCodeAt(i) ^ hash.charCodeAt(i);
+  if (diff !== 0) return false;
+  await env.DB.prepare("DELETE FROM content WHERE k='__admin_code'").run();
+  return true;
+}
+async function sendAdminCode() { return false; } // Email Routing / Email Sending not available on this account (MX is ImprovMX). Token fallback is used.
+async function verifyFactor(env, { token, code, purpose }) {
+  if (canEmail(env) && String(code || '').trim()) return consumeCode(env, String(code).trim(), purpose);
+  return checkSetupToken(env, token);
 }
 async function hmac(env, data) { const k = await crypto.subtle.importKey('raw', enc.encode(env.SESSION_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return b64u(await crypto.subtle.sign('HMAC', k, enc.encode(data))); }
 async function makeSession(env) { const payload = b64u(enc.encode(JSON.stringify({ e: ADMIN_EMAIL, x: Date.now() + 12 * 3600e3, n: crypto.randomUUID() }))); return payload + '.' + (await hmac(env, payload)); }
@@ -134,12 +178,43 @@ async function api(req, env, url, ctx) {
   }
 
   // ----- admin -----
+  if (p === '/api/admin/status' && m === 'GET') {
+    return json({ setup: !(await hasPassword(env)), email: ADMIN_EMAIL, verify: canEmail(env) ? 'email' : 'token' }, 200, ch);
+  }
+  if (p === '/api/admin/request-code' && m === 'POST') {
+    let b; try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
+    if (String(b.email || '').trim().toLowerCase() !== ADMIN_EMAIL) return json({ error: 'Wrong email.' }, 401);
+    if (!canEmail(env)) return json({ error: 'Email codes are not configured. Use the setup / recovery token instead.', verify: 'token' }, 501);
+    const purpose = (await hasPassword(env)) ? 'reset' : 'setup';
+    if (!(await rateLimit(env, 'code:' + (await ipKey(req, env, 'code')), 3, 3600))) return json({ error: 'Too many code requests. Wait an hour.' }, 429);
+    const code = await issueCode(env, purpose);
+    const sent = await sendAdminCode(env, ADMIN_EMAIL, code, purpose);
+    if (!sent) return json({ error: 'Could not send email. Use the setup / recovery token instead.', verify: 'token' }, 501);
+    return json({ ok: true, verify: 'email' });
+  }
+  if ((p === '/api/admin/setup' || p === '/api/admin/reset') && m === 'POST') {
+    let b; try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
+    const isSetup = p.endsWith('/setup');
+    const have = await hasPassword(env);
+    if (isSetup && have) return json({ error: 'Password already set. Sign in, or use Forgot password.' }, 409);
+    if (!isSetup && !have) return json({ error: 'No password yet. Use first-time setup.' }, 409);
+    if (String(b.email || '').trim().toLowerCase() !== ADMIN_EMAIL) return json({ error: 'Wrong email.' }, 401);
+    const pw = String(b.password || '');
+    if (pw.length < 8) return json({ error: 'Use at least 8 characters.' }, 400);
+    if (!(await rateLimit(env, 'setup:' + (await ipKey(req, env, 'setup')), 5, 900))) return json({ error: 'Too many attempts. Wait 15 minutes.' }, 429);
+    await new Promise((r) => setTimeout(r, 400));
+    const purpose = isSetup ? 'setup' : 'reset';
+    if (!(await verifyFactor(env, { token: b.token, code: b.code, purpose }))) return json({ error: canEmail(env) ? 'Wrong or expired code.' : 'Wrong setup token.' }, 401);
+    await setPassword(env, pw);
+    return json({ ok: true }, 200, { 'set-cookie': cookie(await makeSession(env), 43200) });
+  }
   if (p === '/api/admin/login' && m === 'POST') {
     let b; try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
     const ipk = await ipKey(req, env, 'login'); const since = Date.now() - 15 * 60e3;
     const fails = await env.DB.prepare('SELECT COUNT(*) n FROM login_attempts WHERE ipk=? AND ok=0 AND ts>?').bind(ipk, since).first();
     if (fails.n >= 5) return json({ error: 'Too many attempts. Wait 15 minutes.' }, 429);
     await new Promise((r) => setTimeout(r, 400));
+    if (!(await hasPassword(env))) return json({ error: 'Password is not set yet. Use first-time setup.', setup: true }, 409);
     const ok = String(b.email || '').trim().toLowerCase() === ADMIN_EMAIL && (await checkPassword(env, String(b.password || '')));
     await env.DB.prepare('INSERT INTO login_attempts (ts, ipk, ok) VALUES (?,?,?)').bind(Date.now(), ipk, ok ? 1 : 0).run();
     if (!ok) return json({ error: 'Wrong email or password.' }, 401);
@@ -194,7 +269,7 @@ async function api(req, env, url, ctx) {
     if (p === '/api/admin/content/reset' && m === 'POST') { const b = await req.json(); if (!Object.keys(DEFAULT_CONTENT).includes(String(b.key))) return json({ error: 'bad key' }, 400); await env.DB.prepare('DELETE FROM content WHERE k=?').bind(String(b.key)).run(); return json({ ok: true }); }
     if (p === '/api/admin/password' && m === 'POST') {
       const b = await req.json(); if (!(await checkPassword(env, String(b.current || '')))) return json({ error: 'Current password is wrong.' }, 400);
-      const np = String(b.next || ''); if (np.length < 12) return json({ error: 'Use at least 12 characters.' }, 400);
+      const np = String(b.next || ''); if (np.length < 8) return json({ error: 'Use at least 8 characters.' }, 400);
       const salt = b64u(crypto.getRandomValues(new Uint8Array(16))); const iter = 100000;
       await env.DB.prepare("INSERT OR REPLACE INTO content (k, v, updated) VALUES ('__admin_pass_hash', ?, ?)").bind(JSON.stringify(`pbkdf2$${iter}$${salt}$${await pbkdf2(np, salt, iter)}`), Date.now()).run();
       return json({ ok: true });

@@ -1,0 +1,8 @@
+name = "rrr-sheets-2026"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rrr-sheets-db"
+database_id = "60c0fbd7-296a-47de-a1f0-80a4a9dc0db8"
