@@ -34,5 +34,5 @@ export const DEFAULT_CONTENT = {
     { q: 'Do the AI tools cost money?', a: 'AI Hub links to each provider\'s own website. Their free plans are free; if you choose a paid plan, you pay that provider directly. RRR Tech Limited never charges you.' },
   ],
   stats: { showDownloadCount: false },
-  seo: { googleMeta: '', googleFile: '' },
+  seo: { googleMeta: '', googleFile: '', bingMeta: '', indexNowKey: '2471937e739df8acbff41237c4df789a' },
 };

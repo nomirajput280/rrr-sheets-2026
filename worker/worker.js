@@ -9,6 +9,22 @@ async function ensureSchema(env) { if (schemaReady) return; await env.DB.exec(SC
 
 const ADMIN_EMAIL = 'admin@aimarkaz.xyz';
 const REPO = 'https://github.com/nomirajput280/rrr-sheets-2026';
+const PUBLIC_HOST = 'rrr-sheets-2026.pages.dev';
+const INDEXNOW_KEY = '2471937e739df8acbff41237c4df789a';
+const INDEXNOW_URLS = [
+  'https://rrr-sheets-2026.pages.dev/',
+  'https://rrr-sheets-2026.pages.dev/download/',
+  'https://rrr-sheets-2026.pages.dev/about/',
+  'https://rrr-sheets-2026.pages.dev/contact/',
+  'https://rrr-sheets-2026.pages.dev/app.html',
+  'https://rrr-sheets-2026.pages.dev/privacy/',
+  'https://rrr-sheets-2026.pages.dev/terms/',
+];
+async function pingIndexNow() {
+  const body = { host: PUBLIC_HOST, key: INDEXNOW_KEY, keyLocation: `https://${PUBLIC_HOST}/${INDEXNOW_KEY}.txt`, urlList: INDEXNOW_URLS };
+  const r = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) });
+  return { status: r.status, ok: r.status === 200 || r.status === 202 };
+}
 const ALLOWED_ORIGINS = ['https://rrr-sheets-2026.pages.dev', 'app://rrr', 'capacitor://localhost', 'https://localhost', 'http://localhost'];
 const PLATFORMS = ['windows', 'linux', 'android', 'mac', 'ios', 'pwa', 'source'];
 
@@ -81,7 +97,7 @@ async function logDownload(req, env, platform, source) {
   await env.DB.prepare('INSERT INTO downloads (ts, day, platform, os, browser, device, country, source) VALUES (?,?,?,?,?,?,?,?)').bind(Date.now(), today(), platform, os, browser, device, country, clip(source, 40)).run();
 }
 
-async function api(req, env, url) {
+async function api(req, env, url, ctx) {
   const p = url.pathname, m = req.method;
   const ch = cors(req);
   if (m === 'OPTIONS') return new Response(null, { status: 204, headers: ch });
@@ -168,7 +184,12 @@ async function api(req, env, url) {
     if (p === '/api/admin/content' && m === 'POST') {
       const b = await req.json(); const allowed = Object.keys(DEFAULT_CONTENT);
       for (const [k, v] of Object.entries(b)) { if (!allowed.includes(k)) continue; await env.DB.prepare('INSERT OR REPLACE INTO content (k, v, updated) VALUES (?,?,?)').bind(k, JSON.stringify(v), Date.now()).run(); }
+      if (ctx && ctx.waitUntil) ctx.waitUntil(pingIndexNow().catch(() => {}));
       return json({ ok: true });
+    }
+    if (p === '/api/admin/indexnow' && m === 'POST') {
+      const r = await pingIndexNow();
+      return json(r, r.ok ? 200 : 502);
     }
     if (p === '/api/admin/content/reset' && m === 'POST') { const b = await req.json(); if (!Object.keys(DEFAULT_CONTENT).includes(String(b.key))) return json({ error: 'bad key' }, 400); await env.DB.prepare('DELETE FROM content WHERE k=?').bind(String(b.key)).run(); return json({ ok: true }); }
     if (p === '/api/admin/password' && m === 'POST') {
@@ -198,18 +219,21 @@ export default {
       if (url.pathname.startsWith('/api/')) {
         if (!env.DB) return json({ error: 'database not configured' }, 503);
         await ensureSchema(env);
-        return await api(req, env, url);
+        return await api(req, env, url, ctx);
       }
       if (url.pathname === '/rrr-control' || url.pathname === '/rrr-control/') return new Response(ADMIN_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', ...SEC } });
       if (url.pathname === '/source') return Response.redirect(REPO, 302);
       const pth0 = url.pathname;
+      if (pth0 === '/' + INDEXNOW_KEY + '.txt') return new Response(INDEXNOW_KEY, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' } });
       let seo = null;
       if (env.DB && (pth0 === '/' || /^\/google[0-9a-z]+\.html$/.test(pth0))) { try { await ensureSchema(env); seo = (await getContent(env)).seo || null; } catch {} }
       if (seo && pth0 !== '/' ) { const f = (seo.googleFile || '').trim(); if (f && '/' + f === pth0) return new Response('google-site-verification: ' + f, { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
       let res = await env.ASSETS.fetch(req);
-      if (seo && pth0 === '/' && (seo.googleMeta || '').trim()) {
-        const v = seo.googleMeta.trim().replace(/[^A-Za-z0-9_\-]/g, '');
-        res = new HTMLRewriter().on('head', { element(el) { el.append(`<meta name="google-site-verification" content="${v}">`, { html: true }); } }).transform(res);
+      if (seo && pth0 === '/') {
+        const tags = [];
+        if ((seo.googleMeta || '').trim()) tags.push(`<meta name="google-site-verification" content="${seo.googleMeta.trim().replace(/[^A-Za-z0-9_\-]/g, '')}">`);
+        if ((seo.bingMeta || '').trim()) tags.push(`<meta name="msvalidate.01" content="${seo.bingMeta.trim().replace(/[^A-Za-z0-9_\-]/g, '')}">`);
+        if (tags.length) res = new HTMLRewriter().on('head', { element(el) { el.append(tags.join(''), { html: true }); } }).transform(res);
       }
       const out = new Response(res.body, res); const hd = out.headers; const pth = url.pathname;
       hd.set('x-content-type-options', 'nosniff'); hd.set('referrer-policy', 'strict-origin-when-cross-origin'); hd.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
