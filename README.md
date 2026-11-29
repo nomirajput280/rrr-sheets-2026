@@ -1,33 +1,37 @@
-# RRR Sheets 2026 · by RRR Tech Limited
+# RRR Sheets 2026 · Powered by RRR Tech Limited
 
 Free, offline-first office suite: **Docs, Sheets, Slides, Publisher, Base, Developer, Data Compare, AI Hub**.
 Live web app: https://rrr-sheets-2026.pages.dev
 
 > Roman Urdu: Ye ek muft office suite hai. Pehli dafa website kholne ke baad internet ke baghair bhi chalta hai. Files aap ke apne device par save hoti hain.
 
-## Ready files (`releases/`)
-| File | What |
+## Download (v2.0.0)
+| Platform | Link |
 |---|---|
-| `RRR-Sheets-2026-Setup-1.0.0.exe` | Windows 10/11 installer (NSIS, x64, **not code-signed** → SmartScreen "More info → Run anyway") |
-| `RRR-Sheets-2026-1.0.0-linux-x86_64.AppImage` | Linux desktop app (`chmod +x` then run) |
-| `RRR-Sheets-2026-1.0.0-release.apk` | Android 7+ APK, signed with the RRR release key (`keys/`, keep it safe: same key is needed for every update) |
-| `RRR-Sheets-2026-1.0.0-debug.apk` | Android debug build (testing only) |
-| `rrr-sheets-2026-web-1.0.0.zip` | Static web build (upload to any static host) |
-| `rrr-sheets-2026-source-1.0.0.zip` | Source code (no node_modules, no keys) |
+| Windows 10/11 | [RRR-Sheets-2026-Setup.exe](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Sheets-2026-Setup.exe) (not code-signed yet → SmartScreen "More info → Run anyway"; see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)) |
+| Linux | [RRR-Sheets-2026-linux-x86_64.AppImage](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Sheets-2026-linux-x86_64.AppImage) |
+| Android 7+ | https://rrr-sheets-2026.pages.dev/download/ |
+| iPhone / iPad / Mac / Chromebook | Install the web app: https://rrr-sheets-2026.pages.dev/app.html |
+
+Installers are built by GitHub Actions (`.github/workflows/release.yml`) whenever `RELEASE_VERSION` changes.
+Binary assets (icons, images) are stored base64-encoded in `tools/assets/`; run `node tools/restore-assets.cjs` after cloning.
 
 ## Develop
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm run build        # -> dist/ (PWA with service worker)
+npm run build        # -> dist/ (web app, website, _worker.js for Cloudflare Pages)
 node test/smoke.cjs  # Playwright smoke test against `npm run preview` (BASE=url to test another host)
 ```
 
 ## Deploy web (Cloudflare Pages)
 ```bash
 npm run build
+npx wrangler d1 create rrr-sheets-db          # once; bind it as DB in the Pages project
 npx wrangler pages deploy dist --project-name rrr-sheets-2026 --branch main
 ```
+The site uses Pages Functions (`worker/` -> `dist/_worker.js`) with a D1 database (binding `DB`) for the download counter,
+feedback and site content. Secrets: `ADMIN_PASS_HASH` (PBKDF2) and `SESSION_SECRET`.
 Cloudflare Pages allows max 25 MB per file, so the Windows/Linux installers (~120 MB) must be hosted elsewhere (GitHub Releases or Cloudflare R2). Put their URLs in `public/downloads/manifest.json`, e.g.
 `"windows": { "url": "https://…/RRR-Sheets-2026-Setup-1.0.0.exe", "size": "118 MB" }` (keys: windows, linux, android, mac).
 
@@ -59,4 +63,4 @@ Needs JDK 21 and Android SDK (ANDROID_HOME). Exports on Android are saved to Doc
 Until then, iPhone users can install the PWA: Safari → Share → Add to Home Screen.
 
 ## Licences
-HyperFormula is used under GPL-3.0, so this product is distributed under **GPL-3.0-or-later** (free software, source must be offered). Other libraries: MIT/Apache/BSD (see About page). Not affiliated with Microsoft.
+HyperFormula is used under GPL-3.0, so this product is distributed under **GPL-3.0-or-later** (free software, source must be offered). Other libraries: MIT/Apache/BSD (see /licenses on the website). Not affiliated with Microsoft.
