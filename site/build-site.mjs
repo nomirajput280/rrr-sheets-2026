@@ -18,7 +18,7 @@ function layout({ path: p, title, desc, body, jsonld = [], h1 }) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>if(window.Capacitor||window.rrrDesktop||/^#\/[a-z]/.test(location.hash))location.replace('/app.html'+location.hash)</script>
+<script>if(window.Capacitor||window.rrrDesktop||location.hash.indexOf('#/')===0)location.replace('/app.html'+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">

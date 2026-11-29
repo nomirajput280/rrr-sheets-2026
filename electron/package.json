@@ -51,8 +51,10 @@
         }
       ],
       "icon": "build/icon.ico",
-      "publisherName": "RRR Tech Limited",
-      "legalTrademarks": "RRR Sheets and RRR Tech Limited are trademarks of RRR Tech Limited"
+      "legalTrademarks": "RRR Sheets and RRR Tech Limited are trademarks of RRR Tech Limited",
+      "signtoolOptions": {
+        "publisherName": "RRR Tech Limited"
+      }
     },
     "nsis": {
       "oneClick": false,
