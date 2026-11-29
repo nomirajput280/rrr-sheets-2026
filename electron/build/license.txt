@@ -1,0 +1,23 @@
+RRR Sheets 2026 · Powered by RRR Tech Limited
+Copyright (C) 2026 RRR Tech Limited
+
+RRR Sheets 2026 is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for details:
+https://www.gnu.org/licenses/gpl-3.0.html
+
+Source code: https://github.com/nomirajput280/rrr-sheets-2026
+Website:     https://rrr-sheets-2026.pages.dev
+Privacy:     https://rrr-sheets-2026.pages.dev/privacy/
+Terms:       https://rrr-sheets-2026.pages.dev/terms/
+
+Your documents are stored on your own computer. RRR Tech Limited does not
+upload or collect your files.
+
+Microsoft Office, Word, Excel and PowerPoint are trademarks of Microsoft.
+RRR Sheets 2026 is independent and not affiliated with Microsoft.

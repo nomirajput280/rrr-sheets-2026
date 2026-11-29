@@ -1,5 +1,5 @@
 // Convert the editor's HTML into a real .docx using the docx library.
-import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, Table, TableRow, TableCell, WidthType, ImageRun, ExternalHyperlink, PageBreak, BorderStyle, PageOrientation, LevelFormat, ShadingType } from 'docx';
+import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, Table, TableRow, TableCell, WidthType, ImageRun, ExternalHyperlink, PageBreak, BorderStyle, PageOrientation, LevelFormat, ShadingType, Header, Footer, PageNumber } from 'docx';
 
 const FONT_SIZES = { 1: 8, 2: 10, 3: 12, 4: 14, 5: 18, 6: 24, 7: 36 };
 const HEAD = { H1: HeadingLevel.HEADING_1, H2: HeadingLevel.HEADING_2, H3: HeadingLevel.HEADING_3, H4: HeadingLevel.HEADING_4, H5: HeadingLevel.HEADING_5, H6: HeadingLevel.HEADING_6 };
@@ -137,14 +137,17 @@ function table(tbl) {
   return new Table({ rows, width: { size: 100, type: WidthType.PERCENTAGE } });
 }
 
-export async function htmlToDocx(rootEl, { pageSize = 'a4', landscape = false, title = 'Document' } = {}) {
+export async function htmlToDocx(rootEl, { pageSize = 'a4', landscape = false, title = 'Document', header = '', footer = '', pageNumbers = false } = {}) {
   const children = blocks(rootEl, []);
   const size = pageSize === 'letter' ? { width: 12240, height: 15840 } : { width: 11906, height: 16838 };
   const doc = new Document({
     creator: 'RRR Sheets 2026 · RRR Tech Limited', title,
     styles: { default: { document: { run: { font: 'Calibri', size: 22 } } } },
     numbering: { config: [{ reference: 'rrr-num', levels: Array.from({ length: 9 }, (_, i) => ({ level: i, format: [LevelFormat.DECIMAL, LevelFormat.LOWER_LETTER, LevelFormat.LOWER_ROMAN][i % 3], text: `%${i + 1}.`, alignment: AlignmentType.START, style: { paragraph: { indent: { left: 720 * (i + 1), hanging: 360 } } } })) }] },
-    sections: [{ properties: { page: { size: { ...size, orientation: landscape ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } }, children: children.length ? children : [new Paragraph('')] }],
+    sections: [{ properties: { page: { size: { ...size, orientation: landscape ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } },
+      headers: header ? { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: header, color: '666666', size: 18 })] })] }) } : undefined,
+      footers: footer || pageNumbers ? { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [...(footer ? [new TextRun({ text: footer + (pageNumbers ? '   ·   ' : ''), color: '666666', size: 18 })] : []), ...(pageNumbers ? [new TextRun({ children: ['Page ', PageNumber.CURRENT, ' of ', PageNumber.TOTAL_PAGES], color: '666666', size: 18 })] : [])] })] }) } : undefined,
+      children: children.length ? children : [new Paragraph('')] }],
   });
   return Packer.toBlob(doc);
 }

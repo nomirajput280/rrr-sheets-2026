@@ -9,3 +9,4 @@ keys/
 releases/
 electron/app/
 public/downloads/*.apk
+.wrangler/

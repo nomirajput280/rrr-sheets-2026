@@ -3,7 +3,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   base: './',
-  build: { target: 'es2020', chunkSizeWarningLimit: 4000, outDir: 'dist' },
+  build: { target: 'es2020', chunkSizeWarningLimit: 4000, outDir: 'dist', rollupOptions: { input: { app: 'app.html' } } },
   worker: { format: 'es' },
   plugins: [
     VitePWA({
@@ -17,7 +17,8 @@ export default defineConfig({
         theme_color: '#2b5fb8',
         background_color: '#f4f6fb',
         display: 'standalone',
-        start_url: './',
+        start_url: './app.html',
+        id: '/app.html',
         scope: './',
         lang: 'en',
         categories: ['productivity', 'business', 'education'],
@@ -27,16 +28,16 @@ export default defineConfig({
           { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'RRR Docs', url: './#/docs', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
-          { name: 'RRR Sheets', url: './#/sheets', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
-          { name: 'RRR Slides', url: './#/slides', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'RRR Docs', url: './app.html#/docs', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'RRR Sheets', url: './app.html#/sheets', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'RRR Slides', url: './app.html#/slides', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
         ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,ico,wasm,json,woff2}'],
-        globIgnores: ['downloads/**'],
+        globIgnores: ['downloads/**', '_worker.js', 'shots/**', 'og-image.png', 'icons/icon-1024.png'],
         maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
-        navigateFallback: 'index.html',
+        navigateFallback: null,
         cleanupOutdatedCaches: true,
       },
     }),

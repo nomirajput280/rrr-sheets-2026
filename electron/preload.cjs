@@ -1,2 +1,3 @@
-const { contextBridge } = require('electron');
-contextBridge.exposeInMainWorld('rrrDesktop', { platform: process.platform, version: '1.0.0' });
+const { contextBridge, ipcRenderer } = require('electron');
+let productKey = null; try { productKey = ipcRenderer.sendSync('rrr-product-key'); } catch (e) {}
+contextBridge.exposeInMainWorld('rrrDesktop', { platform: process.platform, version: '2.0.0', productKey });

@@ -1,0 +1,91 @@
+# Builds the Windows installer and Linux AppImage from source and publishes them as a GitHub Release.
+# Trigger: push a change to RELEASE_VERSION (or run manually from the Actions tab).
+name: Release installers
+on:
+  push:
+    branches: [main]
+    paths: [RELEASE_VERSION]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+          - os: ubuntu-latest
+            target: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - name: Restore binary assets
+        run: node tools/restore-assets.cjs
+      - run: npm ci
+      - run: npx vite build && node site/build-site.mjs
+      - name: Install Electron deps
+        working-directory: electron
+        run: npm ci
+      - name: Build installer
+        working-directory: electron
+        run: npm run dist:${{ matrix.target }}
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - name: Rename artifacts (stable download names)
+        shell: bash
+        run: |
+          mkdir -p out
+          if [ "${{ matrix.target }}" = "win" ]; then cp electron/dist/*.exe out/RRR-Sheets-2026-Setup.exe; else cp electron/dist/*.AppImage out/RRR-Sheets-2026-linux-x86_64.AppImage; fi
+      # Optional free code signing for open-source projects (SignPath Foundation). Enabled once the
+      # SIGNPATH_API_TOKEN secret and organisation are configured; see docs/CODE-SIGNING.md.
+      - name: Upload unsigned artifact for signing
+        if: matrix.target == 'win' && env.SIGNPATH_API_TOKEN != ''
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with: { name: unsigned-windows, path: out/RRR-Sheets-2026-Setup.exe }
+        env: { SIGNPATH_API_TOKEN: '${{ secrets.SIGNPATH_API_TOKEN }}' }
+      - name: Sign with SignPath
+        if: matrix.target == 'win' && env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        env: { SIGNPATH_API_TOKEN: '${{ secrets.SIGNPATH_API_TOKEN }}' }
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '${{ vars.SIGNPATH_ORGANIZATION_ID }}'
+          project-slug: rrr-sheets-2026
+          signing-policy-slug: release-signing
+          github-artifact-id: '${{ steps.unsigned.outputs.artifact-id }}'
+          wait-for-completion: true
+          output-artifact-directory: out
+      - uses: actions/upload-artifact@v4
+        with: { name: installer-${{ matrix.target }}, path: out/* }
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out, pattern: installer-*, merge-multiple: true }
+      - name: Checksums
+        run: cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Read version
+        id: v
+        run: echo "version=$(cat RELEASE_VERSION | tr -d '[:space:]')" >> $GITHUB_OUTPUT
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.version }}
+          name: RRR Sheets 2026 v${{ steps.v.outputs.version }}
+          make_latest: true
+          body: |
+            **RRR Sheets 2026 v${{ steps.v.outputs.version }}** · Powered by RRR Tech Limited
+
+            Free, offline office suite: Docs, Sheets, Slides, Publisher, Base, Developer, Data Compare and AI Hub.
+
+            - Windows 10/11: `RRR-Sheets-2026-Setup.exe` (if SmartScreen appears: More info → Run anyway)
+            - Linux: `RRR-Sheets-2026-linux-x86_64.AppImage` (chmod +x, then run)
+            - Android: https://rrr-sheets-2026.pages.dev/download/
+            - Web app: https://rrr-sheets-2026.pages.dev/app.html
+
+            Verify downloads with `SHA256SUMS.txt`.
+          files: out/*

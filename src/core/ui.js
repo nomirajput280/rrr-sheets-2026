@@ -112,11 +112,21 @@ export function fileBar(app, ctx) {
     btn('📄 ' + t('new'), newDoc, t('new')),
     btn('📂 ' + t('open'), open, t('open')),
     btn('💾 ' + t('save'), () => save(), t('save') + ' (Ctrl+S)'),
-    nameInput, status);
-  const onKey = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } };
+    nameInput, status, h('span', { style: 'flex:1' }), btn('⌨ Shortcuts', () => help(), 'Keyboard shortcuts (F1)'), accountChip());
+  const COMMON = [['Ctrl+S', 'Save'], ['Ctrl+O', 'Open from library'], ['Ctrl+N / Ctrl+Alt+N', 'New file (browsers reserve Ctrl+N; the installed app gets it)'], ['Ctrl+P', 'Print / PDF'], ['Ctrl+Z / Ctrl+Y', 'Undo / Redo'], ['F1 or Ctrl+/', 'This shortcuts list']];
+  const help = () => showShortcuts(app, [...(ctx.shortcuts || []), ...COMMON]);
+  const onKey = (e) => {
+    const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
+    if (document.querySelector('.modal-bg')) return;
+    if (ctrl && !e.shiftKey && k === 's') { e.preventDefault(); save(); }
+    else if (ctrl && !e.shiftKey && k === 'o') { e.preventDefault(); open(); }
+    else if (ctrl && k === 'n' && (e.altKey || !e.shiftKey)) { e.preventDefault(); newDoc(); }
+    else if (ctrl && !e.shiftKey && k === 'p') { e.preventDefault(); (ctx.print || (() => print()))(); }
+    else if (e.key === 'F1' || (ctrl && (k === '/' || k === '?'))) { e.preventDefault(); help(); }
+  };
   document.addEventListener('keydown', onKey);
   bar._cleanup = () => document.removeEventListener('keydown', onKey);
-  return { bar, save, open, openId, newDoc, nameInput, get id() { return currentId; } };
+  return { bar, save, open, openId, newDoc, nameInput, help, get id() { return currentId; } };
 }
 
 export function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -131,4 +141,16 @@ async function nativeSave(name, blob) {
     catch { res = await Filesystem.writeFile({ path: name, data: b64, directory: Directory.Cache, recursive: true }); }
     await Share.share({ title: name, url: res.uri, dialogTitle: 'Share or open ' + name }).catch(() => {});
   } catch (e) { console.error(e); toast('Could not save file: ' + e.message, 4000); }
+}
+
+export function showShortcuts(app, list) {
+  const q = h('input', { type: 'search', placeholder: 'Search shortcuts…', style: 'width:100%;margin-bottom:8px' });
+  const tbl = h('table', { class: 'data', style: 'width:100%' });
+  const render = () => { tbl.innerHTML = ''; list.filter(([k, d]) => (k + ' ' + d).toLowerCase().includes(q.value.toLowerCase())).forEach(([k, d]) => tbl.append(h('tr', {}, h('td', { style: 'white-space:nowrap' }, ...k.split(' / ').flatMap((x, i) => [i ? ' / ' : '', h('kbd', {}, x)])), h('td', { style: 'white-space:normal' }, d)))); };
+  q.oninput = render; render();
+  return modal('Keyboard shortcuts · ' + (t(app) || app), h('div', { style: 'min-width:min(560px,90vw)' }, q, h('div', { style: 'max-height:60vh;overflow:auto' }, tbl)), []);
+}
+function accountChip() {
+  const ed = (() => { try { return JSON.parse(localStorage.getItem('rrr.license') || 'null'); } catch { return null; } })();
+  return h('a', { class: 'pill', href: '#/account', title: 'Account & product key', style: 'text-decoration:none' }, '🔑 ' + (ed?.edition || 'Free') + ' Edition');
 }

@@ -130,7 +130,7 @@ export function createEditor(view, params, cfg) {
     side.append(h('div', { class: 'row', style: 'margin-top:8px' }, btn('⬆ Front', () => order(1)), btn('⬇ Back', () => order(-1)), btn('⧉ Duplicate', duplicate), btn('🗑 Delete', removeSel, '', 'danger')));
   }
   function upd(prop, v, live) { const el = findEl(selected); if (!el) return; if (!live) snapshot(); el[prop] = v; renderStage(); if (!live) renderThumbs(); }
-  const renderAll = () => { renderStage(); renderThumbs(); renderSide(); };
+  const renderAll = () => { renderStage(); renderThumbs(); renderSide(); cfg.onRender?.(ctx); };
 
   function bindStage() {
     stage.addEventListener('mousedown', (e) => {
@@ -189,6 +189,7 @@ export function createEditor(view, params, cfg) {
   function delPage() { if (doc.pages.length === 1) return toast('At least one page is needed'); snapshot(); doc.pages.splice(cur, 1); cur = Math.max(0, cur - 1); selected = null; renderAll(); }
   function movePage(d) { const j = cur + d; if (j < 0 || j >= doc.pages.length) return; snapshot(); [doc.pages[cur], doc.pages[j]] = [doc.pages[j], doc.pages[cur]]; cur = j; renderAll(); }
 
+  let clip = null;
   const onKey = (e) => {
     if (document.activeElement?.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
     const ctrl = e.ctrlKey || e.metaKey;
@@ -196,6 +197,14 @@ export function createEditor(view, params, cfg) {
     else if (ctrl && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
     else if (ctrl && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
     else if (ctrl && e.key.toLowerCase() === 'd' && selected) { e.preventDefault(); duplicate(); }
+    else if (ctrl && e.key.toLowerCase() === 'd' && !selected) { e.preventDefault(); dupPage(); }
+    else if (ctrl && e.key.toLowerCase() === 'm') { e.preventDefault(); addPage(); }
+    else if (ctrl && e.key.toLowerCase() === 'c' && selected) { clip = JSON.parse(JSON.stringify(findEl(selected))); }
+    else if (ctrl && e.key.toLowerCase() === 'x' && selected) { clip = JSON.parse(JSON.stringify(findEl(selected))); removeSel(); }
+    else if (ctrl && e.key.toLowerCase() === 'v' && clip) { e.preventDefault(); const c = JSON.parse(JSON.stringify(clip)); c.x += 16; c.y += 16; clip = JSON.parse(JSON.stringify(c)); addEl(c); }
+    else if (e.key === 'PageDown' && cur < doc.pages.length - 1) { e.preventDefault(); cur++; selected = null; renderAll(); }
+    else if (e.key === 'PageUp' && cur > 0) { e.preventDefault(); cur--; selected = null; renderAll(); }
+    else if (e.key === 'Escape' && selected) { selected = null; renderAll(); }
     else if (selected && e.key.startsWith('Arrow')) { e.preventDefault(); const el = findEl(selected); const s = e.shiftKey ? 10 : 1; snapshot(); if (e.key === 'ArrowLeft') el.x -= s; if (e.key === 'ArrowRight') el.x += s; if (e.key === 'ArrowUp') el.y -= s; if (e.key === 'ArrowDown') el.y += s; renderStage(); }
   };
   document.addEventListener('keydown', onKey);
@@ -206,10 +215,11 @@ export function createEditor(view, params, cfg) {
     serialize: () => JSON.parse(JSON.stringify(doc)),
     deserialize: (d) => { doc = d; cur = 0; selected = null; undoStack.length = 0; renderAll(); },
     newDoc: () => { doc = cfg.defaultDoc(); cur = 0; selected = null; renderAll(); },
+    shortcuts: [['Ctrl+M', 'New ' + (cfg.unit || 'page').toLowerCase()], ['Ctrl+D', 'Duplicate element (or ' + (cfg.unit || 'page').toLowerCase() + ' if nothing selected)'], ['Ctrl+C / Ctrl+X / Ctrl+V', 'Copy / cut / paste element'], ['Delete', 'Delete element'], ['Arrow keys / Shift+Arrow', 'Nudge element 1px / 10px'], ['PageUp / PageDown', 'Previous / next ' + (cfg.unit || 'page').toLowerCase()], ['Esc', 'Deselect'], ...(cfg.shortcuts || [])],
   });
   const ctx = {
     get doc() { return doc; }, set doc(d) { doc = d; cur = 0; selected = null; renderAll(); }, get cur() { return cur; }, set cur(v) { cur = v; },
-    get name() { return name; }, setName: (n) => { name = n; fb.nameInput.value = n; }, snapshot, renderAll, addText, addShape, addImage, addEl, P,
+    get name() { return name; }, setName: (n) => { name = n; fb.nameInput.value = n; }, snapshot, renderAll, addText, addShape, addImage, addEl, P, addPage, dupPage, get selected() { return selected; }, findEl,
   };
   const shapeSel = sel([['', '◆ Shape…'], ...Object.keys(SHAPES).map((k) => [k, k])], (v) => { if (v) addShape(v); shapeSel.value = ''; });
   const ribbon = h('div', { class: 'ribbon' },
@@ -219,7 +229,8 @@ export function createEditor(view, params, cfg) {
     group('Insert', btn('T Text', () => addText()), btn('H Title', () => addText('<b>Title</b>', { fontSize: Math.round(doc.w / 16), bold: true })), shapeSel, btn('🖼 Image', addImage)),
     ...(cfg.ribbonEnd ? cfg.ribbonEnd(ctx) : []),
   );
-  view.append(fb.bar, ribbon, h('div', { class: 'ce-wrap' }, thumbs, stageWrap, side), status);
+  const centerCol = cfg.belowStage ? h('div', { class: 'ce-center' }, stageWrap, cfg.belowStage) : stageWrap;
+  view.append(fb.bar, ribbon, h('div', { class: 'ce-wrap' }, thumbs, centerCol, side), status);
   renderAll();
   if (params.get('id')) fb.openId(params.get('id'));
   ctx.cleanup = () => { document.removeEventListener('keydown', onKey); ro.disconnect(); fb.bar._cleanup(); };

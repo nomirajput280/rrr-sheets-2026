@@ -2,6 +2,9 @@ import './styles.css';
 import { h, $, toast, escapeHtml } from './core/ui.js';
 import { listFiles, deleteFile } from './core/store.js';
 import { t, lang, setLang } from './core/i18n.js';
+import { getLicense } from './core/license.js';
+import { openFeedback, ping, siteUrl } from './core/site.js';
+getLicense(); // generate + auto-activate the Free Edition product key on first launch
 
 export const APPS = [
   { id: 'docs', icon: 'D', color: '#2563eb', load: () => import('./apps/docs.js') },
@@ -13,7 +16,7 @@ export const APPS = [
   { id: 'compare', icon: '⇄', color: '#ca8a04', load: () => import('./apps/compare.js') },
   { id: 'ai', icon: 'AI', color: '#db2777', load: () => import('./apps/aihub.js') },
 ];
-const PAGES = { download: () => import('./pages/download.js'), about: () => import('./pages/about.js') };
+const PAGES = { download: () => import('./pages/download.js'), about: () => import('./pages/about.js'), account: () => import('./pages/account.js') };
 
 const appIcon = (a, size = 48) => h('span', { class: 'appicon', style: { background: a.color, width: size + 'px', height: size + 'px', fontSize: size * 0.36 + 'px' } }, a.icon);
 
@@ -80,7 +83,7 @@ async function portal(view) {
   }
   render();
   view.append(hero, h('h2', { class: 'sect' }, t('apps')), grid, recentWrap,
-    h('footer', { class: 'foot' }, '© 2026 RRR Tech Limited · ', h('a', { href: '#/about' }, t('about')), ' · Free & offline-first'));
+    h('footer', { class: 'foot' }, h('div', {}, 'Powered by ', h('b', {}, 'RRR Tech Limited'), ' · © 2026'), h('div', { class: 'foot-links' }, h('a', { href: '#/about' }, t('about')), h('a', { href: '#', onclick: (e) => { e.preventDefault(); openFeedback(); } }, 'Send feedback'), h('a', { href: siteUrl('/privacy/'), target: '_blank', rel: 'noopener' }, 'Privacy'), h('a', { href: siteUrl('/terms/'), target: '_blank', rel: 'noopener' }, 'Terms'), h('a', { href: siteUrl('/licenses/'), target: '_blank', rel: 'noopener', class: 'tiny' }, 'Licences'))));
 }
 
 // PWA install prompt
@@ -103,6 +106,11 @@ setLang(lang); applyLangBtn();
 
 window.addEventListener('hashchange', route);
 route();
+$('#fbBtn').onclick = () => { const a = location.hash.replace(/^#\/?/, '').split('?')[0]; openFeedback(APPS.some((x) => x.id === a) ? a : 'general'); };
+// splash screen
+const splash = document.getElementById('splash');
+if (splash) { const shown = sessionStorage.getItem('rrr.splash'); setTimeout(() => { splash.classList.add('out'); setTimeout(() => splash.remove(), 500); }, shown ? 150 : 1100); sessionStorage.setItem('rrr.splash', '1'); }
+setTimeout(() => ping(), 4000);
 
 // Service worker (only on http(s), not in Electron file://)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !import.meta.env.DEV && !window.Capacitor?.isNativePlatform?.()) {

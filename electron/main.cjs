@@ -1,5 +1,20 @@
 // RRR Sheets 2026 desktop shell (Electron). Serves the offline web app from app:// .
-const { app, BrowserWindow, protocol, net, shell, Menu } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain } = require('electron');
+const fs = require('fs');
+const crypto = require('crypto');
+// Product key: created on the first launch after install and kept in the user's app-data folder.
+const ALPH = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function checksum(body) { let a = 0, b = 0; for (const ch of body) { const v = ALPH.indexOf(ch); a = (a + v + 1) % 1021; b = (b + a) % 1021; } const n = (a * 31 + b) % 1024; return ALPH[n >> 5] + ALPH[n & 31]; }
+function productKey() {
+  const f = path.join(app.getPath('userData'), 'license.json');
+  try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); if (/^RRR26-/.test(j.key)) return j.key; } catch {}
+  const body = [...crypto.randomBytes(18)].map((x) => ALPH[x % 32]).join('');
+  const key = 'RRR26-' + (body + checksum(body)).match(/.{5}/g).join('-');
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify({ key, edition: 'Free', activated: new Date().toISOString() }, null, 2));
+  return key;
+}
+ipcMain.on('rrr-product-key', (e) => { e.returnValue = productKey(); });
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -12,23 +27,23 @@ function createWindow() {
     icon: path.join(__dirname, 'build', 'icon.png'), backgroundColor: '#f4f6fb', autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, spellcheck: true },
   });
-  win.loadURL('app://rrr/index.html');
+  win.loadURL('app://rrr/app.html');
   // external links (AI Hub etc.) open in the system browser
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) { shell.openExternal(url); return { action: 'deny' }; } return { action: 'allow' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
 }
 
 const menu = Menu.buildFromTemplate([
-  { label: 'File', submenu: [{ label: 'Home', accelerator: 'CmdOrCtrl+H', click: (_, w) => w && w.loadURL('app://rrr/index.html') }, { type: 'separator' }, { role: 'quit' }] },
+  { label: 'File', submenu: [{ label: 'Home', accelerator: 'CmdOrCtrl+H', click: (_, w) => w && w.loadURL('app://rrr/app.html') }, { type: 'separator' }, { role: 'quit' }] },
   { role: 'editMenu' },
   { label: 'View', submenu: [{ role: 'reload' }, { role: 'togglefullscreen' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { type: 'separator' }, { role: 'toggleDevTools' }] },
-  { label: 'Help', submenu: [{ label: 'About RRR Sheets 2026', click: (_, w) => w && w.loadURL('app://rrr/index.html#/about') }, { label: 'Website', click: () => shell.openExternal('https://rrr-sheets-2026.pages.dev') }] },
+  { label: 'Help', submenu: [{ label: 'About RRR Sheets 2026', click: (_, w) => w && w.loadURL('app://rrr/app.html#/about') }, { label: 'Website', click: () => shell.openExternal('https://rrr-sheets-2026.pages.dev') }] },
 ]);
 
 app.whenReady().then(() => {
   protocol.handle('app', (req) => {
     const u = new URL(req.url);
-    let p = decodeURIComponent(u.pathname); if (p === '/' || !p) p = '/index.html';
+    let p = decodeURIComponent(u.pathname); if (p === '/' || !p) p = '/app.html';
     const file = path.normalize(path.join(ROOT, p));
     if (!file.startsWith(ROOT)) return new Response('Forbidden', { status: 403 });
     return net.fetch(pathToFileURL(file).toString());

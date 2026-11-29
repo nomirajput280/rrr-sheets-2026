@@ -4,6 +4,15 @@ PASS  docs: export .docx contains text + table Untitled.docx
 PASS  docs: re-import .docx (mammoth) 
 PASS  docs: export PDF 
 PASS  docs: save to library 
+PASS  docs2: Ctrl+Alt+1 heading 
+PASS  docs2: styles gallery Heading 2 
+PASS  docs2: table of contents 
+PASS  docs2: header + page numbers 
+PASS  docs2: comment added + panel 
+PASS  docs2: track changes marks insertion Chapter One<ins class="tc" data-t="11/29/2026, 4:57:00 AM" title="Inserted · 11/29/2026, 4:57:00 AM"> ne</ins>
+PASS  docs2: accept all 
+PASS  docs2: .docx has header + page numbers 
+PASS  docs2: word count dialog 
 PASS  sheets: demo formula D2 = 1500 
 PASS  sheets: SUM grand total = 7180 
 PASS  sheets: typed =AVERAGE(B2:B5) → 12.25 
@@ -15,12 +24,33 @@ PASS  sheets: import CSV
 PASS  sheets: AutoSum 
 PASS  sheets: add sheet 
 PASS  sheets: save workbook 
+PASS  sheets2: TEXTJOIN with bare TRUE Lahore-Karachi-Islamabad
+PASS  sheets2: LET 350
+PASS  sheets2: XLOOKUP 
+PASS  sheets2: IFS 
+PASS  sheets2: TEXTBEFORE (custom) a-b
+PASS  sheets2: formula autocomplete 
+PASS  sheets2: fill handle month series Apr
+PASS  sheets2: Ctrl+D fill down 
+PASS  sheets2: merge cells 
+PASS  sheets2: freeze top row 
+PASS  sheets2: conditional formatting 
+PASS  sheets2: find (Ctrl+F) 
+PASS  sheets2: Ctrl+; inserts date 
+PASS  sheets2: pivot table sheet 425
+PASS  sheets2: shortcuts panel (F1) 
 PASS  slides: add slide 
 PASS  slides: add text box 
 PASS  slides: drag moves element 
 PASS  slides: export .pptx 
 PASS  slides: presenter mode opens/closes 
 PASS  slides: export PDF 
+PASS  slides2: notes + transition saved 
+PASS  slides2: element animation 
+PASS  slides2: Ctrl+M new slide 
+PASS  slides2: slide sorter 
+PASS  slides2: presenter notes (N) 
+PASS  slides2: .pptx contains speaker notes 
 PASS  publisher: template applied (2 pages) 
 PASS  publisher: export PNG 
 PASS  publisher: export PDF 
@@ -36,8 +66,26 @@ PASS  compare: sheet diff (changed/added/removed)
 PASS  compare: export report 
 PASS  ai: 8 provider cards https://aimarkaz.xyz/ https://chatgpt.com/ https://grok.com/ https://gemini.google.com/ https://chat.deepseek.com/ https://www.meta.ai/ https://claude.ai/ https://www.notion.so/
 PASS  download page 
-PASS  about page 
+PASS  about page: branding, no OSS section 
 PASS  urdu toggle 
+PASS  site: landing hero + footer branding 
+PASS  site: JSON-LD SoftwareApplication + Organization 
+PASS  site: OG + canonical + description 
+PASS  site: /about/ 200 
+PASS  site: /download/ 200 
+PASS  site: /privacy/ 200 
+PASS  site: /terms/ 200 
+PASS  site: /contact/ 200 
+PASS  site: /licenses/ 200 
+PASS  site: robots.txt + sitemap.xml 
+PASS  site: feedback form stores 
+PASS  site: /api/download logs + redirects 
+PASS  app: in-app feedback sent 
+PASS  admin: hidden route noindex 
+PASS  admin: wrong password rejected 
+PASS  admin: login + download stats 
+PASS  admin: feedback inbox 
+PASS  admin: banner edit shows on site 
 PASS  portal: recent files listed 
 PASS  offline: sheets loads 
 PASS  offline: docs loads 
@@ -47,3 +95,5 @@ PASS  offline: developer loads
 PASS  mobile: no horizontal overflow on portal 
 PASS  no external (CDN) requests 
 PASS  no page errors 
+
+97/97 passed

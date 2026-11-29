@@ -1,17 +1,17 @@
 {
   "name": "rrr-sheets-2026",
   "productName": "RRR Sheets 2026",
-  "version": "1.0.0",
-  "description": "RRR Sheets 2026 - free offline office suite by RRR Tech Limited",
+  "version": "2.0.0",
+  "description": "RRR Sheets 2026 - free offline office suite. Powered by RRR Tech Limited.",
   "author": {
     "name": "RRR Tech Limited",
-    "email": "support@rrrtech.example"
+    "email": "admin@aimarkaz.xyz"
   },
   "homepage": "https://rrr-sheets-2026.pages.dev",
   "license": "GPL-3.0-or-later",
   "main": "main.cjs",
   "scripts": {
-    "copy-web": "rm -rf app && cp -r ../dist app && rm -rf app/downloads",
+    "copy-web": "rm -rf app && cp -r ../dist app && rm -rf app/downloads app/shots app/_worker.js app/og-image.png",
     "start": "npm run copy-web && electron .",
     "dist:linux": "npm run copy-web && electron-builder --linux AppImage",
     "dist:win": "npm run copy-web && electron-builder --win nsis",
@@ -20,7 +20,7 @@
   "build": {
     "appId": "com.rrrtech.sheets2026",
     "productName": "RRR Sheets 2026",
-    "copyright": "Copyright © 2026 RRR Tech Limited",
+    "copyright": "Copyright \u00a9 2026 RRR Tech Limited",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -50,7 +50,9 @@
           ]
         }
       ],
-      "icon": "build/icon.ico"
+      "icon": "build/icon.ico",
+      "publisherName": "RRR Tech Limited",
+      "legalTrademarks": "RRR Sheets and RRR Tech Limited are trademarks of RRR Tech Limited"
     },
     "nsis": {
       "oneClick": false,
@@ -59,7 +61,11 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "RRR Sheets 2026",
-      "artifactName": "RRR-Sheets-2026-Setup-${version}.${ext}"
+      "artifactName": "RRR-Sheets-2026-Setup-${version}.${ext}",
+      "license": "build/license.txt",
+      "uninstallDisplayName": "RRR Sheets 2026 (Powered by RRR Tech Limited)",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
     },
     "mac": {
       "target": [

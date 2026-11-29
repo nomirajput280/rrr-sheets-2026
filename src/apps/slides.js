@@ -1,5 +1,6 @@
 import { createEditor, renderPage, exportPdf, pageToCanvas } from './canvas-editor.js';
 import { h, btn, sel, group, toast, download, uidLocal } from './ce-util.js';
+import { modal } from '../core/ui.js';
 
 const W = 960, H = 540;
 const THEMES = {
@@ -51,6 +52,7 @@ async function exportPptx(doc, name) {
   const k = 10 / doc.w; // inches per px
   for (const p of doc.pages) {
     const s = pptx.addSlide();
+    if (p.notes) s.addNotes(p.notes);
     const bg = p.bg || doc.bg || '#ffffff';
     if (bg.startsWith('data:')) s.background = { data: bg };
     else if (bg.includes('gradient')) { const c = await pageBgImage(doc, p); s.background = { data: c }; }
@@ -67,31 +69,60 @@ async function exportPptx(doc, name) {
 async function pageBgImage(doc, p) { const c = await pageToCanvas(doc, { bg: p.bg, els: [] }, 1); return c.toDataURL('image/png'); }
 
 function present(doc, start = 0) {
-  let i = start;
+  let i = start, dir = 1, showNotes = false; const t0 = Date.now();
   const box = h('div', { class: 'present', tabindex: '0' });
   const nav = h('div', { class: 'pnav' });
+  const notesBox = h('div', { class: 'pnotes', hidden: true });
   const show = () => {
-    box.querySelector('.ce-stage')?.remove();
+    const old = box.querySelector('.ce-stage:not(.leaving)');
     const sc = Math.min(innerWidth / doc.w, innerHeight / doc.h);
-    const st = renderPage(doc, doc.pages[i], sc, false);
+    const pg = doc.pages[i]; const st = renderPage(doc, pg, sc, false);
     st.style.position = 'absolute'; st.style.left = (innerWidth - doc.w * sc) / 2 + 'px'; st.style.top = (innerHeight - doc.h * sc) / 2 + 'px';
-    box.prepend(st); nav.textContent = `${i + 1} / ${doc.pages.length}  ·  ←/→ to navigate, Esc to exit`;
+    const tr = pg.transition || doc.transition || 'none';
+    if (old) { if (tr === 'none') old.remove(); else { old.classList.add('leaving'); setTimeout(() => old.remove(), 650); } }
+    if (tr !== 'none') { st.classList.add('tr-' + tr); st.style.setProperty('--dir', dir); }
+    // element entrance animations
+    const kids = [...st.children]; let k = 0;
+    pg.els.forEach((e, idx) => { if (e.anim && e.anim !== 'none' && kids[idx]) { kids[idx].classList.add('an-' + e.anim); kids[idx].style.animationDelay = (0.25 + 0.35 * k++) + 's'; } });
+    box.prepend(st);
+    const mins = Math.floor((Date.now() - t0) / 60000);
+    nav.textContent = `${i + 1} / ${doc.pages.length}  ·  ${mins} min  ·  ←/→ navigate · N notes · Esc exit`;
+    notesBox.textContent = pg.notes || '(No speaker notes for this slide)'; notesBox.hidden = !showNotes;
   };
   const close = () => { document.removeEventListener('keydown', key); removeEventListener('resize', show); box.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
-  const key = (e) => { if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); if (i < doc.pages.length - 1) { i++; show(); } else close(); } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); if (i > 0) { i--; show(); } } else if (e.key === 'Escape') close(); else if (e.key === 'Home') { i = 0; show(); } };
-  box.addEventListener('click', (e) => { if (e.target === nav) return; if (i < doc.pages.length - 1) { i++; show(); } else close(); });
-  box.append(nav); document.body.append(box); box.requestFullscreen?.().catch(() => {});
+  const key = (e) => { if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter', 'n'].includes(e.key) && e.key !== 'n') { e.preventDefault(); if (i < doc.pages.length - 1) { i++; dir = 1; show(); } else close(); } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); if (i > 0) { i--; dir = -1; show(); } } else if (e.key === 'Escape') close(); else if (e.key === 'Home') { i = 0; show(); } else if (e.key === 'End') { i = doc.pages.length - 1; show(); } else if (e.key.toLowerCase() === 'n') { showNotes = !showNotes; notesBox.hidden = !showNotes; } else if (e.key.toLowerCase() === 'b') { box.classList.toggle('black'); } };
+  box.addEventListener('click', (e) => { if (e.target === nav || e.target === notesBox) return; if (i < doc.pages.length - 1) { i++; dir = 1; show(); } else close(); });
+  box.append(nav, notesBox); document.body.append(box); box.requestFullscreen?.().catch(() => {});
   document.addEventListener('keydown', key); addEventListener('resize', show);
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && box.isConnected) close(); }, { once: false });
   show();
 }
 
+const TRANS = [['none', 'None'], ['fade', 'Fade'], ['slide', 'Push'], ['zoom', 'Zoom'], ['flip', 'Flip'], ['wipe', 'Wipe']];
+const ANIMS = [['none', 'None'], ['fade', 'Fade in'], ['fly', 'Fly in'], ['zoom', 'Zoom in'], ['rise', 'Rise up'], ['pop', 'Pop']];
+
+function sorter(ctx) {
+  const doc = ctx.doc; let drag = null;
+  const grid = h('div', { class: 'sorter' });
+  const render = () => { grid.innerHTML = ''; doc.pages.forEach((p, i) => { const tw = 200, ts = tw / doc.w; const t = h('div', { class: 'sort-item' + (i === ctx.cur ? ' on' : ''), draggable: 'true', title: 'Drag to reorder · double-click to open' }, renderPage(doc, p, ts, false), h('span', {}, String(i + 1))); t.addEventListener('dragstart', () => (drag = i)); t.addEventListener('dragover', (e) => { e.preventDefault(); t.classList.add('over'); }); t.addEventListener('dragleave', () => t.classList.remove('over')); t.addEventListener('drop', (e) => { e.preventDefault(); if (drag == null || drag === i) return; ctx.snapshot(); const [pg] = doc.pages.splice(drag, 1); doc.pages.splice(i, 0, pg); ctx.cur = i; drag = null; render(); }); t.addEventListener('dblclick', () => { ctx.cur = i; m.close(null); }); grid.append(t); }); };
+  render(); const m = modal('Slide sorter · drag to reorder', grid, []); m.then(() => ctx.renderAll());
+}
+
 export async function mount(view, params) {
+  const notes = h('textarea', { class: 'notes', placeholder: 'Click to add speaker notes…', 'aria-label': 'Speaker notes' });
+  let ctxRef = null;
+  notes.addEventListener('input', () => { if (ctxRef) ctxRef.P().notes = notes.value; });
+  const transSel = sel(TRANS.map(([v, l]) => [v, 'Transition: ' + l]), (v) => { ctxRef.snapshot(); ctxRef.P().transition = v; toast('Transition: ' + v); }, 'Slide transition');
+  const animSel = sel(ANIMS.map(([v, l]) => [v, 'Animation: ' + l]), (v) => { const el = ctxRef.selected && ctxRef.findEl(ctxRef.selected); if (!el) { toast('Select an element on the slide first'); animSel.value = 'none'; return; } ctxRef.snapshot(); el.anim = v; toast('Entrance animation: ' + v); }, 'Element entrance animation');
   const ed = createEditor(view, params, {
+    belowStage: notes,
+    onRender: (ctx) => { ctxRef = ctx; const p = ctx.P(); if (document.activeElement !== notes) notes.value = p.notes || ''; transSel.value = p.transition || 'none'; const el = ctx.selected && ctx.findEl(ctx.selected); animSel.value = el?.anim || 'none'; },
+    shortcuts: [['F5', 'Present from the beginning'], ['Shift+F5', 'Present from current slide'], ['N (presenting)', 'Show / hide speaker notes'], ['B (presenting)', 'Black screen'], ['→ / Space / Enter', 'Next slide'], ['← / Backspace', 'Previous slide']],
     app: 'slides', unit: 'Slide', defaultDoc,
     newPage: (doc) => ({ bg: doc.theme?.bg || doc.bg, els: layout('content', doc.theme || THEMES.Classic) }),
     ribbonStart: (ctx) => [group('File', btn('▶ Present', () => present(ctx.doc, ctx.cur), 'Slideshow from current slide (F5)'), btn('⬇ .pptx', async () => { toast('Creating .pptx…'); await exportPptx(ctx.doc, ctx.name || 'presentation'); }, 'Export PowerPoint'), btn('⬇ PDF', async () => { toast('Creating PDF…'); await exportPdf(ctx.doc, ctx.name || 'presentation'); }), btn('⬇ PNG', async () => { const c = await pageToCanvas(ctx.doc, ctx.P(), 2); c.toBlob((b) => download(`${ctx.name || 'slide'}-${ctx.cur + 1}.png`, b)); }, 'Current slide as image'))],
     ribbonEnd: (ctx) => [
+      group('Animate', transSel, btn('Apply to all', () => { ctxRef.snapshot(); const v = ctxRef.P().transition || 'none'; ctxRef.doc.pages.forEach((p) => (p.transition = v)); toast('Transition applied to all slides'); }, 'Use this transition on every slide'), animSel, btn('▦ Slide sorter', () => sorter(ctx), 'Slide sorter view')),
       group('Layout', sel([['', 'New slide…'], ['title', 'Title slide'], ['content', 'Title + content'], ['two', 'Two columns'], ['section', 'Section header'], ['blank', 'Blank']], (v) => { if (!v) return; ctx.snapshot(); const th = ctx.doc.theme || THEMES.Classic; ctx.doc.pages.splice(ctx.cur + 1, 0, { bg: th.bg, els: layout(v, th) }); ctx.cur = ctx.cur + 1; ctx.renderAll(); })),
       group('Design', sel([['', 'Theme…'], ...Object.keys(THEMES).map((k) => [k, k])], (v) => {
         if (!v) return; ctx.snapshot(); const th = THEMES[v]; const d = ctx.doc; d.theme = { ...th, name: v }; d.bg = th.bg;
@@ -100,7 +131,7 @@ export async function mount(view, params) {
       })),
     ],
   });
-  const f5 = (e) => { if (e.key === 'F5') { e.preventDefault(); present(ed.doc, 0); } };
+  const f5 = (e) => { if (e.key === 'F5') { e.preventDefault(); if (document.querySelector('.present')) return; present(ed.doc, e.shiftKey ? ed.cur : 0); } };
   document.addEventListener('keydown', f5);
   return () => { ed.cleanup(); document.removeEventListener('keydown', f5); };
 }
