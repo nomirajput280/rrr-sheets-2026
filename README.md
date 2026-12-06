@@ -1,6 +1,6 @@
 # RRR Office 2026 · Powered by RRR Tech Limited
 
-Free, offline-first office suite: **Docs, Sheets, Slides, Publisher, Base, Developer, Data Compare, AI Hub**.
+Free, offline-first office suite: **Word, Excel, PowerPoint, Publisher, Access, Developer, Data Compare, OneNote, Outlook and AI Hub**.
 Live web app: https://rrr-sheets-2026.pages.dev
 
 Reference library: https://rrr-sheets-2026.pages.dev/reference/ (keyboard shortcuts + formula catalogue; copy and CSV/JSON export).
@@ -19,7 +19,7 @@ Installers are built by GitHub Actions (`.github/workflows/release.yml`) wheneve
 Binary assets (icons, images) are stored base64-encoded in `tools/assets/`; run `node tools/restore-assets.cjs` after cloning.
 
 ## Windows app launchers
-The Windows installer now defines separate Start Menu shortcuts for RRR Word, RRR Excel, RRR PowerPoint, RRR Publisher, RRR Access, RRR Developer, Data Compare and AI Hub. Each shortcut opens its module in a separate Electron window using `--app=<module-id>`. These are separate launch entries/windows within one installed desktop package, not separate independently maintained native codebases.
+The Windows installer defines separate Start Menu shortcuts for RRR Word, RRR Excel, RRR PowerPoint, RRR Publisher, RRR Access, RRR Developer, Data Compare, AI Hub, OneNote, Outlook and Workspace & Backup. Each shortcut opens its module in a separate Electron window using `--app=<module-id>`. OneNote is a local notebook. Outlook currently provides a local calendar, tasks, contacts and mailto composition; mailbox synchronization is not implemented. Workspace & Backup exports and restores local app files. These are separate launch entries/windows within one installed desktop package, not separate independently maintained native codebases.
 
 ## Develop
 ```bash
