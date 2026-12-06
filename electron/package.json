@@ -31,7 +31,7 @@
       "app/**/*",
       "package.json"
     ],
-    "artifactName": "RRR-Sheets-2026-${version}-${os}-${arch}.${ext}",
+    "artifactName": "RRR-Office-2026-${version}-${os}-${arch}.${ext}",
     "fileAssociations": [],
     "linux": {
       "target": [
@@ -51,7 +51,7 @@
         }
       ],
       "icon": "build/icon.ico",
-      "legalTrademarks": "RRR Sheets and RRR Tech Limited are trademarks of RRR Tech Limited",
+      "legalTrademarks": "RRR Office and RRR Tech Limited are trademarks of RRR Tech Limited",
       "signtoolOptions": {
         "publisherName": "RRR Tech Limited"
       }
@@ -63,7 +63,7 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "RRR Office 2026",
-      "artifactName": "RRR-Sheets-2026-Setup-${version}.${ext}",
+      "artifactName": "RRR-Office-2026-Setup-${version}.${ext}",
       "license": "build/license.txt",
       "uninstallDisplayName": "RRR Office 2026 (Powered by RRR Tech Limited)",
       "installerIcon": "build/icon.ico",
