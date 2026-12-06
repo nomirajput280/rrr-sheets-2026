@@ -143,5 +143,17 @@ setTimeout(() => ping(), 4000);
 
 // Service worker (only on http(s), not in Electron file://)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !import.meta.env.DEV && !window.Capacitor?.isNativePlatform?.()) {
-  import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true, onOfflineReady() { toast(t('offlineReady')); } })).catch(() => {});
+  let updateSW;
+  const updateBanner = h('div', { class: 'rrr-update-banner', style: 'position:fixed;z-index:9999;left:16px;right:16px;bottom:16px;max-width:720px;margin:auto;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text);box-shadow:0 12px 40px #0003;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap' },
+    h('span', {}, 'A new RRR Office update is ready. Save your work before installing it.'),
+    h('div', { class: 'row' },
+      h('button', { class: 'primary', onclick: () => updateSW?.(true) }, 'Update now'),
+      h('button', { onclick: () => updateBanner.remove() }, 'Later')));
+  import('virtual:pwa-register').then(({ registerSW }) => {
+    updateSW = registerSW({
+      immediate: true,
+      onOfflineReady() { toast(t('offlineReady')); },
+      onNeedRefresh() { if (!document.body.contains(updateBanner)) document.body.append(updateBanner); },
+    });
+  }).catch(() => {});
 }
