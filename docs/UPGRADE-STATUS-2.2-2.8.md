@@ -46,7 +46,8 @@ This document separates features already present in the code from work that stil
 ## Release status
 
 - This is a development branch based on the v2.1 foundation. It is not a production deployment.
-- The package version remains 2.1.0 until the complete v2.8 release candidate passes all gates; do not infer a public v2.8 release from this branch name.
-- Windows and Linux CI must both pass on the latest commit, including the enterprise smoke tests and Windows install/uninstall check.
-- Manual validation is still required on a physical Windows 10 device and representative Android/iOS devices.
+- The development branch package metadata is aligned to **2.8.0 release candidate**. This is not yet a public GitHub Release or production deployment.
+- Latest CI run #71 passed on the current 2.8.0 candidate commit: Windows x64 and Linux x64 builds, enterprise regression tests, office file-format checks, and Windows installer install/uninstall smoke test.
+- The Windows hosted runner is Windows Server 2025, not Windows 10. Manual validation is still required on Windows 10 22H2 and Windows 11 devices, and representative Android/iOS devices.
+- The latest CI audit reports 6 fixable dependency vulnerabilities (3 moderate, 3 high; 0 critical). Resolve and re-audit before production security sign-off.
 - Production Cloudflare Pages remains on its existing `main` branch until the complete release is approved and merged.
