@@ -40,6 +40,23 @@ jobs:
         run: npm run dist:${{ matrix.target }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Smoke test Windows installer install and uninstall
+        if: matrix.target == 'win'
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem electron/dist/*.exe | Select-Object -First 1
+          if (-not $installer) { throw "Windows installer was not generated." }
+          $installDir = Join-Path $env:RUNNER_TEMP "rrr-office-install-smoke"
+          Start-Process -FilePath $installer.FullName -ArgumentList @("/S", "/D=$installDir") -Wait
+          $app = Join-Path $installDir "RRR Office 2026.exe"
+          if (-not (Test-Path $app)) {
+            Get-ChildItem -Force $installDir -ErrorAction SilentlyContinue | Format-Table FullName
+            throw "RRR Office executable was not found after installation."
+          }
+          $uninstaller = Join-Path $installDir "Uninstall RRR Office 2026.exe"
+          if (-not (Test-Path $uninstaller)) { throw "Uninstaller was not generated." }
+          Start-Process -FilePath $uninstaller -ArgumentList "/S" -Wait
+          if (Test-Path $installDir) { throw "Installer did not remove the application directory." }
       - name: Upload test installer
         uses: actions/upload-artifact@v4
         with:
