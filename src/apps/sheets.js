@@ -432,7 +432,7 @@ export async function mount(view, params) {
       }
       ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: maxR, c: maxC } });
       if (s.merges?.length) ws['!merges'] = s.merges.map((m) => ({ s: { r: m.r1, c: m.c1 }, e: { r: m.r2, c: m.c2 } }));
-      for (const [k, txt] of Object.entries(s.comments || {})) { const [r, c] = k.split(',').map(Number); const a = XLSX.utils.encode_cell({ r, c }); ws[a] ||= { t: 's', v: '' }; ws[a].c = [{ a: 'RRR Sheets', t: txt }]; maxR = Math.max(maxR, r); maxC = Math.max(maxC, c); }
+      for (const [k, txt] of Object.entries(s.comments || {})) { const [r, c] = k.split(',').map(Number); const a = XLSX.utils.encode_cell({ r, c }); ws[a] ||= { t: 's', v: '' }; ws[a].c = [{ a: 'RRR Excel', t: txt }]; maxR = Math.max(maxR, r); maxC = Math.max(maxC, c); }
       ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: maxR, c: maxC } });
       ws['!cols'] = Array.from({ length: maxC + 1 }, (_, i) => ({ wpx: s.colW[i] || 90 }));
       XLSX.utils.book_append_sheet(wb, ws, s.name);
