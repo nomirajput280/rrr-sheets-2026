@@ -35,6 +35,8 @@ jobs:
         run: npm ci
       - name: Verify reference centre and offline artifacts
         run: node test/reference-smoke.cjs
+      - name: Verify enterprise calendar, backup and module flows
+        run: node test/enterprise-smoke.cjs
       - name: Build desktop installer
         working-directory: electron
         run: npm run dist:${{ matrix.target }}
