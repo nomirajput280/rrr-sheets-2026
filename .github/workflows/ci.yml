@@ -27,6 +27,11 @@ jobs:
         run: node tools/restore-assets.cjs
       - name: Install web dependencies
         run: npm ci
+      - name: Report dependency audit findings
+        shell: bash
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const a=require('./npm-audit.json'); console.log(JSON.stringify(Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable})),null,2))"
       - name: Build web app and Cloudflare Pages output
         run: npm run build
       - name: Install desktop dependencies
