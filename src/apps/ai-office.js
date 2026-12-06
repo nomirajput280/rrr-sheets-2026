@@ -192,7 +192,7 @@ export async function mount(view) {
   const chatCard = h('section', { class: 'card', style: 'padding:16px;display:flex;flex-direction:column;gap:10px' },
     h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', { style: 'margin:0' }, 'AI conversation'), clear),
     chat, prompt, h('div', { class: 'row', style: 'justify-content:flex-end' }, send));
-  const converter = h('section', { class: 'card', style: 'padding:16px;display:flex;flex-direction:column;gap:10px' },
+  const converter = h('section', { class: 'card ai-office-converter', style: 'padding:16px;display:flex;flex-direction:column;gap:10px' },
     h('h2', { style: 'margin:0' }, 'File converter'),
     h('p', { class: 'muted', style: 'margin:0' }, 'Convert supported text, office and spreadsheet files locally. This is not a universal binary converter; format support and fidelity depend on the source and destination.'),
     h('div', { class: 'row', style: 'flex-wrap:wrap' }, converterInput, outputFormat, convertBtn), conversionStatus);
