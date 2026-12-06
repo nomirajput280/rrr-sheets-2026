@@ -23,7 +23,7 @@ function layout(kind, th) {
 }
 function defaultDoc() {
   const th = THEMES.Ocean;
-  return { w: W, h: H, theme: { ...th, name: 'Ocean' }, bg: th.bg, pages: [{ bg: th.bg, els: layout('title', th).map((e) => (e.type === 'text' && e.fontSize === 54 ? { ...e, html: '<b>RRR Slides</b>' } : e.fontSize === 26 && e.type === 'text' ? { ...e, html: 'Free presentations by RRR Tech Limited' } : e)) }, { bg: th.bg, els: layout('content', th) }] };
+  return { w: W, h: H, theme: { ...th, name: 'Ocean' }, bg: th.bg, pages: [{ bg: th.bg, els: layout('title', th).map((e) => (e.type === 'text' && e.fontSize === 54 ? { ...e, html: '<b>RRR PowerPoint</b>' } : e.fontSize === 26 && e.type === 'text' ? { ...e, html: 'Free presentations by RRR Tech Limited' } : e)) }, { bg: th.bg, els: layout('content', th) }] };
 }
 
 function htmlToRuns(html, base) {

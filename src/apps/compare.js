@@ -8,8 +8,8 @@ export async function mount(view) {
   let mode = 'text';
   const out = h('div', {});
   // ---- text
-  const A = h('textarea', { placeholder: 'Original text (or load a file)', spellcheck: 'false' }, 'RRR Sheets 2026\nDocs, Sheets, Slides\nMade in Pakistan\nVersion 1.0');
-  const B = h('textarea', { placeholder: 'Changed text (or load a file)', spellcheck: 'false' }, 'RRR Sheets 2026\nDocs, Sheets, Slides, Publisher\nMade in Pakistan\nVersion 1.1');
+  const A = h('textarea', { placeholder: 'Original text (or load a file)', spellcheck: 'false' }, 'RRR Office 2026\nWord, Excel, PowerPoint\nMade in Pakistan\nVersion 1.0');
+  const B = h('textarea', { placeholder: 'Changed text (or load a file)', spellcheck: 'false' }, 'RRR Office 2026\nWord, Excel, PowerPoint, Publisher\nMade in Pakistan\nVersion 1.1');
   const ignWS = h('input', { type: 'checkbox' }), ignCase = h('input', { type: 'checkbox' });
   const loadInto = async (ta) => { const f = await pickFile('.txt,.csv,.json,.md,.html,.css,.js,.xml,.log,.sql,.py,*', 'text'); if (f) { ta.value = f.data; ta.dataset.name = f.name; } };
   let lastReport = '';

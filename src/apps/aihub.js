@@ -40,14 +40,25 @@ export async function mount(view) {
   page.append(grid);
 
   // BYOK
-  const cfg = prefs.get('ai.byok', { provider: 'openai', keys: {}, models: {} });
+  const stored = prefs.get('ai.byok', { provider: 'openai', models: {} });
+  const cfg = { provider: stored.provider || 'openai', models: stored.models || {} };
+  const SESSION_KEYS = 'rrr.ai.byok.keys';
+  let sessionKeys = {};
+  try { sessionKeys = JSON.parse(sessionStorage.getItem(SESSION_KEYS) || '{}') || {}; } catch {}
+  // Migrate any previously saved browser keys into this tab's session, then remove them from persistent storage.
+  if (stored.keys && Object.keys(stored.keys).length) {
+    sessionKeys = { ...stored.keys, ...sessionKeys };
+    try { sessionStorage.setItem(SESSION_KEYS, JSON.stringify(sessionKeys)); } catch {}
+    prefs.set('ai.byok', cfg);
+  }
+  const persistSessionKeys = () => { try { sessionStorage.setItem(SESSION_KEYS, JSON.stringify(sessionKeys)); } catch {} };
   const pSel = h('select', {}, ...Object.entries(PROVIDERS).map(([k, p]) => h('option', { value: k }, p.label))); pSel.value = cfg.provider;
-  const keyIn = h('input', { type: 'password', placeholder: 'Paste your own API key', autocomplete: 'off', style: 'flex:1;min-width:220px' });
+  const keyIn = h('input', { type: 'password', placeholder: 'Paste your API key (this tab only)', autocomplete: 'off', style: 'flex:1;min-width:220px' });
   const modelIn = h('input', { style: 'width:220px' });
   const keyLink = h('a', { target: '_blank', rel: 'noopener' }, 'Get a key ↗');
-  const sync = () => { const p = PROVIDERS[pSel.value]; keyIn.value = cfg.keys[pSel.value] || ''; modelIn.value = cfg.models[pSel.value] || p.model; keyLink.href = p.keyUrl; };
+  const sync = () => { const p = PROVIDERS[pSel.value]; keyIn.value = sessionKeys[pSel.value] || ''; modelIn.value = cfg.models[pSel.value] || p.model; keyLink.href = p.keyUrl; };
   pSel.onchange = sync; sync();
-  const save = () => { cfg.provider = pSel.value; cfg.keys[pSel.value] = keyIn.value.trim(); cfg.models[pSel.value] = modelIn.value.trim(); prefs.set('ai.byok', cfg); toast('Saved on this device only'); };
+  const save = () => { cfg.provider = pSel.value; if (keyIn.value.trim()) sessionKeys[pSel.value] = keyIn.value.trim(); else delete sessionKeys[pSel.value]; cfg.models[pSel.value] = modelIn.value.trim(); persistSessionKeys(); prefs.set('ai.byok', cfg); toast('Provider settings saved; API key stays in this tab only'); };
   const promptIn = h('textarea', { rows: 3, style: 'width:100%', placeholder: 'Ask something… e.g. "Write a formula to sum column B where column A is Lahore"' });
   const log = h('div', { class: 'chatlog' }, h('span', { class: 'muted' }, 'Answers appear here.'));
   const send = async () => {
@@ -61,8 +72,8 @@ export async function mount(view) {
   };
   promptIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); });
   page.append(h('div', { class: 'card' }, h('h2', { style: 'margin-top:0' }, 'Bring your own API key (optional)'),
-    h('p', { class: 'muted' }, 'Advanced: use your own API key to chat right here. Your key is stored only in this browser (localStorage) and sent only to the provider you pick. RRR Tech Limited has no server and never receives it. API usage is billed by the provider to your account.'),
-    h('div', { class: 'row' }, pSel, keyIn, h('label', {}, 'Model ', modelIn), btn('💾 Save', save), btn('🗑 Forget key', () => { delete cfg.keys[pSel.value]; prefs.set('ai.byok', cfg); keyIn.value = ''; toast('Key removed'); }), keyLink),
+    h("p", { class: "muted" }, "Advanced: use your own API key to chat right here. Your key stays in this tab’s session storage and is cleared when the tab session ends. It is sent directly to the provider you pick. RRR Tech Limited does not receive it. API usage is billed by the provider to your account."),
+    h('div', { class: 'row' }, pSel, keyIn, h('label', {}, 'Model ', modelIn), btn('💾 Save', save), btn('🗑 Forget key', () => { delete sessionKeys[pSel.value]; persistSessionKeys(); keyIn.value = ''; toast('Key removed from this tab'); }), keyLink),
     h('div', { style: 'margin-top:10px' }, promptIn, h('div', { class: 'row', style: 'margin:6px 0' }, h('button', { class: 'primary', onclick: send }, 'Send (Ctrl+Enter)')), log)));
   view.append(wrap);
 }

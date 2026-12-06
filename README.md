@@ -1,20 +1,25 @@
-# RRR Sheets 2026 · Powered by RRR Tech Limited
+# RRR Office 2026 · Powered by RRR Tech Limited
 
 Free, offline-first office suite: **Docs, Sheets, Slides, Publisher, Base, Developer, Data Compare, AI Hub**.
 Live web app: https://rrr-sheets-2026.pages.dev
 
+Reference library: https://rrr-sheets-2026.pages.dev/reference/ (keyboard shortcuts + formula catalogue; copy and CSV/JSON export).
+
 > Roman Urdu: Ye ek muft office suite hai. Pehli dafa website kholne ke baad internet ke baghair bhi chalta hai. Files aap ke apne device par save hoti hain.
 
-## Download (v2.0.0)
+## Download (v2.1.0)
 | Platform | Link |
 |---|---|
-| Windows 10/11 | [RRR-Sheets-2026-Setup.exe](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Sheets-2026-Setup.exe) (not code-signed yet → SmartScreen "More info → Run anyway"; see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)) |
-| Linux | [RRR-Sheets-2026-linux-x86_64.AppImage](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Sheets-2026-linux-x86_64.AppImage) |
+| Windows 10/11 | [RRR-Office-2026-Setup.exe](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Office-2026-Setup.exe) (not code-signed yet → SmartScreen "More info → Run anyway"; see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)) |
+| Linux | [RRR-Office-2026-linux-x86_64.AppImage](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Office-2026-linux-x86_64.AppImage) |
 | Android 7+ | https://rrr-sheets-2026.pages.dev/download/ |
 | iPhone / iPad / Mac / Chromebook | Install the web app: https://rrr-sheets-2026.pages.dev/app.html |
 
 Installers are built by GitHub Actions (`.github/workflows/release.yml`) whenever `RELEASE_VERSION` changes.
 Binary assets (icons, images) are stored base64-encoded in `tools/assets/`; run `node tools/restore-assets.cjs` after cloning.
+
+## Windows app launchers
+The Windows installer now defines separate Start Menu shortcuts for RRR Word, RRR Excel, RRR PowerPoint, RRR Publisher, RRR Access, RRR Developer, Data Compare and AI Hub. Each shortcut opens its module in a separate Electron window using `--app=<module-id>`. These are separate launch entries/windows within one installed desktop package, not separate independently maintained native codebases.
 
 ## Develop
 ```bash
@@ -54,7 +59,7 @@ npm run android:sync
 cd android && ./gradlew assembleRelease   # signed with keys/keystore.properties if present
 ./gradlew bundleRelease                   # .aab for Google Play
 ```
-Needs JDK 21 and Android SDK (ANDROID_HOME). Exports on Android are saved to Documents/RRR Sheets and the share sheet opens.
+Needs JDK 21 and Android SDK (ANDROID_HOME). Exports on Android are saved to Documents/RRR Office and the share sheet opens.
 
 ## iOS (Capacitor, `ios/`) – needs a Mac + Xcode + Apple Developer account
 1. On a Mac: `npm install && npm run ios:sync && npx cap open ios`.

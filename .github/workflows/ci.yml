@@ -1,0 +1,67 @@
+name: Build and verify RRR Office
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+          - os: ubuntu-latest
+            target: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Restore binary assets
+        run: node tools/restore-assets.cjs
+      - name: Install web dependencies
+        run: npm ci
+      - name: Build web app and Cloudflare Pages output
+        run: npm run build
+      - name: Install desktop dependencies
+        working-directory: electron
+        run: npm ci
+      - name: Verify reference centre and offline artifacts
+        run: node test/reference-smoke.cjs
+      - name: Build desktop installer
+        working-directory: electron
+        run: npm run dist:${{ matrix.target }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Smoke test Windows installer install and uninstall
+        if: matrix.target == 'win'
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem electron/dist/*.exe | Select-Object -First 1
+          if (-not $installer) { throw "Windows installer was not generated." }
+          $installDir = Join-Path $env:RUNNER_TEMP "rrr-office-install-smoke"
+          Start-Process -FilePath $installer.FullName -ArgumentList @("/S", "/D=$installDir") -Wait
+          $app = Join-Path $installDir "RRR Office 2026.exe"
+          if (-not (Test-Path $app)) {
+            Get-ChildItem -Force $installDir -ErrorAction SilentlyContinue | Format-Table FullName
+            throw "RRR Office executable was not found after installation."
+          }
+          $uninstaller = Join-Path $installDir "Uninstall RRR Office 2026.exe"
+          if (-not (Test-Path $uninstaller)) { throw "Uninstaller was not generated." }
+          Start-Process -FilePath $uninstaller -ArgumentList "/S" -Wait
+          if (Test-Path $installDir) { throw "Installer did not remove the application directory." }
+      - name: Upload test installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: rrr-office-${{ matrix.target }}-${{ github.sha }}
+          path: |
+            electron/dist/*.exe
+            electron/dist/*.AppImage
+          if-no-files-found: error

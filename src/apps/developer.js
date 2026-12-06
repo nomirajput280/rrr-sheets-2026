@@ -56,9 +56,9 @@ export async function mount(view, params) {
   const macroEd = h('div', { class: 'dev-editor' });
   const mEd = new EditorView({ state: EditorState.create({ doc: MACRO, extensions: [basicSetup, javascript(), ...(dark ? [oneDark] : [])] }), parent: macroEd });
   const wbSel = h('select', {}); const macroOut = h('div', { class: 'dev-console', style: 'height:auto;min-height:160px' });
-  async function refreshWb() { wbSel.innerHTML = ''; const fs = await listFiles('sheets'); if (!fs.length) wbSel.append(h('option', { value: '' }, '(No saved workbooks: save one in RRR Sheets first)')); fs.forEach((f) => wbSel.append(h('option', { value: f.id }, f.name))); }
+  async function refreshWb() { wbSel.innerHTML = ''; const fs = await listFiles('sheets'); if (!fs.length) wbSel.append(h('option', { value: '' }, '(No saved workbooks: save one in RRR Excel first)')); fs.forEach((f) => wbSel.append(h('option', { value: f.id }, f.name))); }
   async function runMacro(saveMode) {
-    if (!wbSel.value) return toast('Save a workbook in RRR Sheets first');
+    if (!wbSel.value) return toast('Save a workbook in RRR Excel first');
     const f = await loadFile(wbSel.value); const sh = f.data.sheets[0]; const data = [];
     for (const [k, c] of Object.entries(sh.cells)) { if (c.v == null) continue; const [r, cc] = k.split(',').map(Number); (data[r] ||= [])[cc] = c.v; }
     for (let i = 0; i < data.length; i++) data[i] ||= [];
@@ -71,7 +71,7 @@ export async function mount(view, params) {
     sh.cells = cells; sh.rows = Math.max(sh.rows, res.data.length + 20); sh.cols = Math.max(sh.cols, ...res.data.map((r) => (r || []).length));
     if (saveMode === 'copy') { delete f.id; f.name += ' (macro)'; }
     const saved = await saveFile(f); macroOut.textContent += `\n✔ Saved to "${saved.name}". `;
-    macroOut.append(h('a', { href: `#/sheets?id=${saved.id}` }, 'Open in RRR Sheets →'));
+    macroOut.append(h('a', { href: `#/sheets?id=${saved.id}` }, 'Open in RRR Excel →'));
     refreshWb();
   }
   const macroView = h('div', { class: 'dev-split', style: 'display:none' }, h('div', { class: 'dev-editors' }, macroEd),

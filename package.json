@@ -1,7 +1,7 @@
 {
   "name": "rrr-sheets-2026",
-  "version": "2.0.0",
-  "description": "RRR Sheets 2026 - free offline office suite by RRR Tech Limited",
+  "version": "2.1.0",
+  "description": "RRR Office 2026 - free offline office suite by RRR Tech Limited",
   "main": "index.js",
   "scripts": {
     "dev": "vite",
