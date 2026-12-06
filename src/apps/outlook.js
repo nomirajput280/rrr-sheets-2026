@@ -13,7 +13,7 @@ export async function mount(view, params) {
   const switchTab=t=>{tab=t;selected=null;render();};
   function renderNav(){nav.innerHTML='';for(const [id,label] of tabs)nav.append(h('button',{class:'outlook-tab'+(tab===id?' on':''),onclick:()=>switchTab(id)},label));}
   function renderCalendar(){
-    content.append(h('div',{class:'outlook-head'},h('div',{},h('h2',{},'Calendar'),h('small',{class:'muted'},'Events are stored on this device. Export an .ics file to share or sync with another calendar.')),
+    content.append(h('div',{class:'outlook-head'},h('div',{},h('h2',{},'Calendar'),h('small',{class:'muted'},'Events are stored on this device. Export an .ics file to share or sync with another calendar.'))),
       btn('Import .ics',async()=>{const f=await pickFile('.ics,.ical','text');if(!f)return;try{const events=parseICS(f.data);data.events.push(...events);render();await fb.save(true);toast('Imported '+events.length+' event(s)');}catch(e){toast('Could not import calendar: '+e.message);}}),
       btn('Export .ics',()=>download((name||'calendar')+'.ics',buildICS(data.events,name),'text/calendar')));
     const form=h('div',{class:'outlook-form'});
