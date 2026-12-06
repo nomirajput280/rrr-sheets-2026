@@ -1,4 +1,4 @@
-# RRR Sheets 2026 · Powered by RRR Tech Limited
+# RRR Office 2026 · Powered by RRR Tech Limited
 
 Free, offline-first office suite: **Docs, Sheets, Slides, Publisher, Base, Developer, Data Compare, AI Hub**.
 Live web app: https://rrr-sheets-2026.pages.dev
@@ -59,7 +59,7 @@ npm run android:sync
 cd android && ./gradlew assembleRelease   # signed with keys/keystore.properties if present
 ./gradlew bundleRelease                   # .aab for Google Play
 ```
-Needs JDK 21 and Android SDK (ANDROID_HOME). Exports on Android are saved to Documents/RRR Sheets and the share sheet opens.
+Needs JDK 21 and Android SDK (ANDROID_HOME). Exports on Android are saved to Documents/RRR Office and the share sheet opens.
 
 ## iOS (Capacitor, `ios/`) – needs a Mac + Xcode + Apple Developer account
 1. On a Mac: `npm install && npm run ios:sync && npx cap open ios`.
