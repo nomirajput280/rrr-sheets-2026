@@ -6,7 +6,7 @@ const path = require('node:path');
   const root = path.resolve(__dirname, '..');
   const read = p => fs.readFileSync(path.join(root, p), 'utf8');
   const { parseICS, buildICS } = await import('../src/core/calendar.js');
-  const { BACKUP_FORMAT, BACKUP_VERSION, stringifyBackup, parseBackup, validateBackup } = await import('../src/core/backup.js');
+  const { BACKUP_FORMAT, BACKUP_VERSION, stringifyBackup, parseBackup, validateBackup, encryptBackup, decryptBackup } = await import('../src/core/backup.js');
 
   const events = parseICS([
     'BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT',
@@ -29,6 +29,10 @@ const path = require('node:path');
   validateBackup(backup);
   const restored = parseBackup(stringifyBackup(backup));
   assert.deepEqual(Array.from(restored.files[0].data.bytes), [1,2,255]);
+  const encrypted = await encryptBackup(backup, 'correct horse battery staple');
+  const decrypted = await decryptBackup(encrypted, 'correct horse battery staple');
+  assert.deepEqual(Array.from(decrypted.files[0].data.bytes), [1,2,255]);
+  await assert.rejects(() => decryptBackup(encrypted, 'wrong password'), /Incorrect password/);
   assert.throws(() => validateBackup({ ...backup, files: [{ ...backup.files[0], app: 'unknown' }] }), /invalid file record/i);
   assert.throws(() => parseBackup('{"format":"wrong"}'), /supported RRR Office backup/i);
 
@@ -55,6 +59,7 @@ const path = require('node:path');
   assert.equal(developer.includes('new Worker('), false);
   const backupUi = read('src/apps/settings.js');
   assert.match(backupUi, /Export full backup/);
+  assert.match(backupUi, /Export encrypted backup/);
   assert.match(backupUi, /Restore from backup/);
   console.log('Enterprise smoke tests passed: ICS import/export, typed-array backup round-trip, invalid backup rejection, app routing and PWA/desktop registration.');
 })().catch(e => { console.error(e); process.exit(1); });
