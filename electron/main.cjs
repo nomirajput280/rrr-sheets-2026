@@ -1,4 +1,4 @@
-// RRR Sheets 2026 desktop shell (Electron). Serves the offline web app from app:// .
+// RRR Office 2026 desktop shell (Electron). Serves the offline web app from app:// .
 const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain } = require('electron');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -45,15 +45,15 @@ const menu = Menu.buildFromTemplate([
   { label: 'Apps', submenu: Object.entries(APP_ROUTES).map(([id, name]) => ({ label: name, click: () => createWindow(id) })) },
   { role: 'editMenu' },
   { label: 'View', submenu: [{ role: 'reload' }, { role: 'togglefullscreen' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { type: 'separator' }, { role: 'toggleDevTools' }] },
-  { label: 'Help', submenu: [{ label: 'About RRR Sheets 2026', click: (_, w) => w && w.loadURL('app://rrr/app.html#/about') }, { label: 'Website', click: () => shell.openExternal('https://rrr-sheets-2026.pages.dev') }] },
+  { label: 'Help', submenu: [{ label: 'About RRR Office 2026', click: (_, w) => w && w.loadURL('app://rrr/app.html#/about') }, { label: 'Website', click: () => shell.openExternal('https://rrr-sheets-2026.pages.dev') }] },
 ]);
 
 app.whenReady().then(() => {
   protocol.handle('app', (req) => {
     const u = new URL(req.url);
     let p = decodeURIComponent(u.pathname); if (p === '/' || !p) p = '/app.html';
-    const file = path.normalize(path.join(ROOT, p));
-    if (!file.startsWith(ROOT)) return new Response('Forbidden', { status: 403 });
+    const file = path.resolve(ROOT, '.' + p);
+    if (file !== ROOT && !file.startsWith(ROOT + path.sep)) return new Response('Forbidden', { status: 403 });
     return net.fetch(pathToFileURL(file).toString());
   });
   Menu.setApplicationMenu(menu);
