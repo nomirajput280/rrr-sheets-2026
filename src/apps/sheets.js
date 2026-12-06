@@ -680,7 +680,7 @@ export async function mount(view, params) {
     for (const sh of book.sheets) for (const cell of Object.values(sh.cells || {})) {
       const formula = String(cell?.v || '');
       if (!formula.startsWith('=')) continue;
-      for (const fn of MODERN_FN) if (new RegExp('\\\\b' + fn + '\\\\s*\\\\(', 'i').test(formula)) used.add(fn);
+      for (const fn of MODERN_FN) if (formula.toUpperCase().replace(/\s+/g, '').includes(fn + '(')) used.add(fn);
     }
     const names = [...used].sort();
     modal('Excel 2016 compatibility report', h('div', {}, names.length
