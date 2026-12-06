@@ -85,7 +85,7 @@ export function fileBar(app, ctx) {
   let currentId = null;
   const save = async (silent) => {
     const f = await saveFile({ id: currentId, app, name: nameInput.value || 'Untitled', data: await ctx.serialize() });
-    currentId = f.id; history.replaceState(null, '', `#/${app}?id=${f.id}`);
+    currentId = f.id; if (!silent) history.replaceState(null, '', `#/${app}?id=${f.id}`);
     status.textContent = t('saved') + ' ' + new Date().toLocaleTimeString();
     if (!silent) toast(t('saved'));
   };
