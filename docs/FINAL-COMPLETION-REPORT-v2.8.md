@@ -72,7 +72,7 @@ The CI installer smoke test runs on a Windows Server 2025 GitHub-hosted runner. 
 | Reference/offline smoke tests | Run #86 | Passed |
 | Calendar/backup/module regression tests | Run #86 | Passed |
 | Office file-format engine tests | Run #86 | Passed |
-| Dependency security audit | Run #86 reported 6 fixable findings | Not signed off |
+| Dependency security audit | Run #86 — web and Electron npm audit gates | Passed — 0 vulnerabilities |
 | Audited dependency lockfiles | Run #86 — patched versions committed to branch | Passed |
 | Physical Windows 10/11 QA | Not available in hosted CI evidence | Pending |
 | PR merge | PR #3 squash-merged as `8c37bcf` | Passed |
