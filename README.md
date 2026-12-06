@@ -7,11 +7,11 @@ Reference library: https://rrr-sheets-2026.pages.dev/reference/ (keyboard shortc
 
 > Roman Urdu: Ye ek muft office suite hai. Pehli dafa website kholne ke baad internet ke baghair bhi chalta hai. Files aap ke apne device par save hoti hain.
 
-## Download (v2.0.0)
+## Download (v2.1.0)
 | Platform | Link |
 |---|---|
-| Windows 10/11 | [RRR-Sheets-2026-Setup.exe](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Sheets-2026-Setup.exe) (not code-signed yet → SmartScreen "More info → Run anyway"; see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)) |
-| Linux | [RRR-Sheets-2026-linux-x86_64.AppImage](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Sheets-2026-linux-x86_64.AppImage) |
+| Windows 10/11 | [RRR-Office-2026-Setup.exe](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Office-2026-Setup.exe) (not code-signed yet → SmartScreen "More info → Run anyway"; see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)) |
+| Linux | [RRR-Office-2026-linux-x86_64.AppImage](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Office-2026-linux-x86_64.AppImage) |
 | Android 7+ | https://rrr-sheets-2026.pages.dev/download/ |
 | iPhone / iPad / Mac / Chromebook | Install the web app: https://rrr-sheets-2026.pages.dev/app.html |
 
