@@ -32,8 +32,11 @@ export function validateBackup(data) {
   if (!data || data.format !== BACKUP_FORMAT || data.version !== BACKUP_VERSION || !Array.isArray(data.files)) throw new Error('This is not a supported RRR Office backup.');
   if (data.files.length > MAX_FILES) throw new Error('Backup contains too many files.');
   let size = 0;
+  const ids = new Set();
   for (const f of data.files) {
     if (!f || typeof f !== 'object' || typeof f.id !== 'string' || !allowedApps.has(f.app) || typeof f.name !== 'string' || !('data' in f)) throw new Error('Backup contains an invalid file record.');
+    if (ids.has(f.id)) throw new Error('Backup contains duplicate file IDs.');
+    ids.add(f.id);
     size += JSON.stringify(f, encodeValue).length;
     if (size > MAX_BYTES) throw new Error('Backup exceeds the 100 MB restore limit.');
   }
