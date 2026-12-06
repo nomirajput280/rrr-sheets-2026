@@ -33,6 +33,8 @@ jobs:
       - name: Install desktop dependencies
         working-directory: electron
         run: npm ci
+      - name: Verify reference centre and offline artifacts
+        run: node test/reference-smoke.cjs
       - name: Build desktop installer
         working-directory: electron
         run: npm run dist:${{ matrix.target }}
