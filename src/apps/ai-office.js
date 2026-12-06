@@ -1,4 +1,4 @@
-import { h, btn, toast, pickFile, download } from '../core/ui.js';
+import { h, toast, download } from '../core/ui.js';
 import { prefs } from '../core/store.js';
 import { Document, Packer, Paragraph, TextRun } from 'docx';
 import { jsPDF } from 'jspdf';
@@ -90,6 +90,7 @@ export async function mount(view) {
   const prompt = h('textarea', { rows: 3, placeholder: 'Ask RRR Office AI about your files, Excel formulas, Word documents, presentations, conversion or any RRR Office feature…', style: 'width:100%' });
   const send = h('button', { class: 'primary', type: 'button' }, 'Ask RRR Office AI');
   const add = h('button', { type: 'button' }, '＋ Attach files');
+  const filePicker = h('input', { type: 'file', multiple: true, accept: '*/*', style: 'display:none' });
   const clear = h('button', { type: 'button' }, 'Clear conversation');
   const addMessage = (role, content) => {
     const item = h('div', { style: 'white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:12px;background:' + (role === 'user' ? 'var(--surface-2, #eef2ff)' : 'var(--surface-2, #f1f5f9)') });
@@ -109,24 +110,28 @@ export async function mount(view) {
       attachmentList.append(row);
     }
   }
-  add.onclick = async () => {
-    const picked = await pickFile('*/*', 'arrayBuffer');
-    if (!picked) return;
-    const file = picked.file;
-    if (file.size > 15 * 1024 * 1024) return toast('File exceeds the 15 MB AI Office limit.');
-    const record = { file, text: '', error: '' };
-    try {
-      const parsed = await extract(file);
-      record.text = parsed.text;
-      record.kind = parsed.kind;
-      record.warnings = parsed.warnings || [];
-      if (!record.text.trim()) record.error = 'No readable text found';
-    } catch (e) { record.error = e.message; }
-    attachments.push(record); renderFiles();
-    toast(record.error || 'File attached and parsed locally');
+  add.onclick = () => filePicker.click();
+  filePicker.onchange = async () => {
+    const files = [...(filePicker.files || [])];
+    for (const file of files) {
+      if (file.size > 15 * 1024 * 1024) {
+        attachments.push({ file, text: '', error: 'File exceeds the 15 MB AI Office limit.' });
+        continue;
+      }
+      const record = { file, text: '', error: '' };
+      try {
+        const parsed = await extract(file);
+        record.text = parsed.text;
+        record.kind = parsed.kind;
+        record.warnings = parsed.warnings || [];
+        if (!record.text.trim()) record.error = 'No readable text found';
+      } catch (e) { record.error = e.message; }
+      attachments.push(record);
+    }
+    filePicker.value = '';
+    renderFiles();
+    toast(files.length + ' file(s) added. Review extraction status before asking AI.');
   };
-  // Multi-select via file picker; re-use the single-file helper so native WebViews remain compatible.
-  add.addEventListener('contextmenu', e => e.preventDefault());
   clear.onclick = () => { history.length = 0; chat.innerHTML = ''; addMessage('assistant', 'Conversation cleared. Attached files remain available until you remove them.'); };
   async function askAI() {
     const question = prompt.value.trim();
@@ -188,7 +193,7 @@ export async function mount(view) {
     h('h2', { style: 'margin:0' }, 'File converter'),
     h('p', { class: 'muted', style: 'margin:0' }, 'Convert supported text, office and spreadsheet files locally. This is not a universal binary converter; format support and fidelity depend on the source and destination.'),
     h('div', { class: 'row', style: 'flex-wrap:wrap' }, converterInput, outputFormat, convertBtn), conversionStatus);
-  root.append(header, filesCard, chatCard, converter);
+  root.append(header, filesCard, chatCard, converter, filePicker);
   view.append(root);
   return () => { try { keyInput.value = ''; } catch {} };
 }
