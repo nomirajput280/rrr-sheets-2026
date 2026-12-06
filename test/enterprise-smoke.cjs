@@ -52,7 +52,7 @@ const path = require('node:path');
   const developer = read('src/apps/developer.js');
   assert.match(developer, /connect-src/);
   assert.match(developer, /sandbox.*allow-scripts/);
-  assert.doesNotMatch(developer, /new Worker\\(/);
+  assert.equal(developer.includes('new Worker('), false);
   const backupUi = read('src/apps/settings.js');
   assert.match(backupUi, /Export full backup/);
   assert.match(backupUi, /Restore from backup/);
