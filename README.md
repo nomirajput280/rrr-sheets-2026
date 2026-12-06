@@ -3,6 +3,8 @@
 Free, offline-first office suite: **Docs, Sheets, Slides, Publisher, Base, Developer, Data Compare, AI Hub**.
 Live web app: https://rrr-sheets-2026.pages.dev
 
+Reference library: https://rrr-sheets-2026.pages.dev/reference/ (keyboard shortcuts + formula catalogue; copy and CSV/JSON export).
+
 > Roman Urdu: Ye ek muft office suite hai. Pehli dafa website kholne ke baad internet ke baghair bhi chalta hai. Files aap ke apne device par save hoti hain.
 
 ## Download (v2.0.0)
@@ -15,6 +17,9 @@ Live web app: https://rrr-sheets-2026.pages.dev
 
 Installers are built by GitHub Actions (`.github/workflows/release.yml`) whenever `RELEASE_VERSION` changes.
 Binary assets (icons, images) are stored base64-encoded in `tools/assets/`; run `node tools/restore-assets.cjs` after cloning.
+
+## Windows app launchers
+The Windows installer now defines separate Start Menu shortcuts for RRR Word, RRR Excel, RRR PowerPoint, RRR Publisher, RRR Access, RRR Developer, Data Compare and AI Hub. Each shortcut opens its module in a separate Electron window using `--app=<module-id>`. These are separate launch entries/windows within one installed desktop package, not separate independently maintained native codebases.
 
 ## Develop
 ```bash
