@@ -64,3 +64,47 @@ export async function restoreBackup(backup, { keepBoth = true } = {}) {
   }
   return restored;
 }
+
+
+const ENCRYPTED_FORMAT = 'rrr-office-encrypted-backup';
+const KDF_ITERATIONS = 310000;
+const bytesToBase64 = bytes => {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+};
+const base64ToBytes = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
+async function deriveBackupKey(passphrase, salt, iterations) {
+  const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt','decrypt']);
+}
+export async function encryptBackup(backup, passphrase) {
+  validateBackup(backup);
+  if (typeof passphrase !== 'string' || passphrase.length < 10) throw new Error('Use a backup password with at least 10 characters.');
+  if (!globalThis.crypto?.subtle) throw new Error('Secure encryption is unavailable in this browser or app runtime.');
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveBackupKey(passphrase, salt, KDF_ITERATIONS);
+  const plaintext = new TextEncoder().encode(stringifyBackup(backup));
+  const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
+  return {
+    format: ENCRYPTED_FORMAT, version: 1, cipher: 'AES-GCM-256', kdf: 'PBKDF2-SHA256',
+    iterations: KDF_ITERATIONS, salt: bytesToBase64(salt), iv: bytesToBase64(iv),
+    ciphertext: bytesToBase64(new Uint8Array(ciphertext)), createdAt: new Date().toISOString()
+  };
+}
+export async function decryptBackup(envelope, passphrase) {
+  if (!envelope || envelope.format !== ENCRYPTED_FORMAT || envelope.version !== 1 || envelope.cipher !== 'AES-GCM-256' || envelope.kdf !== 'PBKDF2-SHA256') throw new Error('Unsupported encrypted RRR Office backup.');
+  if (typeof passphrase !== 'string' || !passphrase) throw new Error('Enter the backup password.');
+  if (!Number.isInteger(envelope.iterations) || envelope.iterations < 100000 || envelope.iterations > 500000) throw new Error('Invalid backup encryption parameters.');
+  if (typeof envelope.salt !== 'string' || typeof envelope.iv !== 'string' || typeof envelope.ciphertext !== 'string' || envelope.ciphertext.length > MAX_BYTES * 2) throw new Error('Encrypted backup is invalid or too large.');
+  try {
+    const salt = base64ToBytes(envelope.salt), iv = base64ToBytes(envelope.iv), ciphertext = base64ToBytes(envelope.ciphertext);
+    if (salt.length !== 16 || iv.length !== 12) throw new Error('Invalid encryption metadata.');
+    const key = await deriveBackupKey(passphrase, salt, envelope.iterations);
+    const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext);
+    return parseBackup(new TextDecoder().decode(plaintext));
+  } catch {
+    throw new Error('Incorrect password or corrupted encrypted backup.');
+  }
+}
