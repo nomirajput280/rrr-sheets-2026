@@ -1,0 +1,48 @@
+name: Build and verify RRR Office
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+          - os: ubuntu-latest
+            target: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Restore binary assets
+        run: node tools/restore-assets.cjs
+      - name: Install web dependencies
+        run: npm ci
+      - name: Build web app and Cloudflare Pages output
+        run: npm run build
+      - name: Install desktop dependencies
+        working-directory: electron
+        run: npm ci
+      - name: Build desktop installer
+        working-directory: electron
+        run: npm run dist:${{ matrix.target }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Upload test installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: rrr-office-${{ matrix.target }}-${{ github.sha }}
+          path: |
+            electron/dist/*.exe
+            electron/dist/*.AppImage
+          if-no-files-found: error
