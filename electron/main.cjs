@@ -36,8 +36,8 @@ function createWindow(appId = '') {
   });
   win.loadURL('app://rrr/app.html' + (appId ? '#/' + appId : ''));
   // external links (AI Hub etc.) open in the system browser
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) { shell.openExternal(url); return { action: 'deny' }; } return { action: 'allow' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?:|mailto:)/i.test(url)) { shell.openExternal(url); return { action: 'deny' }; } return { action: 'allow' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); if (/^(https?:|mailto:)/i.test(url)) shell.openExternal(url); } });
 }
 
 const menu = Menu.buildFromTemplate([
