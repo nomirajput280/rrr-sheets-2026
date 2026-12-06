@@ -193,7 +193,22 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   await pg.goto(APP + '#/ai'); await pg.waitForSelector('.ai-card');
   const hrefs = await pg.locator('.ai-card a').evaluateAll((as) => as.map((a) => a.href));
   ok('ai: 8 provider cards', hrefs.length === 8, hrefs.join(' '));
+
   await shot('09-ai');
+
+  // RRR AI OFFICE
+  await pg.goto(APP + '#/ai-office'); await pg.waitForSelector('.ai-office-chat');
+  ok('AI Office workspace loads', (await pg.locator('h1').filter({ hasText: 'RRR AI Office' }).count()) === 1);
+  await pg.locator('.ai-office-files input[type=file]').count().catch(() => 0);
+  const attachInput = pg.locator('input[type=file][multiple]');
+  await attachInput.setInputFiles({ name: 'office-notes.txt', mimeType: 'text/plain', buffer: Buffer.from('RRR Office supports Word, Excel and PowerPoint.') });
+  await pg.waitForFunction(() => document.querySelector('.ai-office-files')?.innerText.includes('office-notes.txt'));
+  ok('AI Office attaches and extracts TXT', (await pg.locator('.ai-office-files').innerText()).includes('extracted characters'));
+  await pg.locator('input[type=file][accept*=".txt"]').setInputFiles({ name: 'convert.txt', mimeType: 'text/plain', buffer: Buffer.from('RRR Office conversion test') });
+  const dlEvent = pg.waitForEvent('download');
+  await pg.locator('.ai-office-converter button').click().catch(() => {});
+  await dlEvent.catch(() => null);
+
 
   // Download / About / theme / lang
   await pg.goto(APP + '#/download'); await pg.waitForSelector('.dl-card'); ok('download page', (await pg.locator('.dl-card').count()) === 5 && (await pg.locator('.dl-card a[href*="/api/download?platform=windows"]').count()) === 1); await shot('10-download');
