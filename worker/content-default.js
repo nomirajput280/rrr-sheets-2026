@@ -3,7 +3,7 @@ const GH = 'https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/dow
 export const DEFAULT_CONTENT = {
   banner: { enabled: false, text: '🎉 RRR Sheets 2026 v2 is here: pivot tables, conditional formatting, 400+ formulas and more.', link: '/download/', linkText: 'Download free', tone: 'info' },
   manifest: {
-    version: '2.0.0',
+    version: '2.1.0',
     released: '2026-11-29',
     windows: { url: GH + 'RRR-Sheets-2026-Setup.exe', size: '≈ 95 MB', label: 'Windows 10 / 11 (64-bit)' },
     linux: { url: GH + 'RRR-Sheets-2026-linux-x86_64.AppImage', size: '≈ 120 MB', label: 'Linux AppImage (64-bit)' },
