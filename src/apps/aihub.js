@@ -61,19 +61,34 @@ export async function mount(view) {
   const save = () => { cfg.provider = pSel.value; if (keyIn.value.trim()) sessionKeys[pSel.value] = keyIn.value.trim(); else delete sessionKeys[pSel.value]; cfg.models[pSel.value] = modelIn.value.trim(); persistSessionKeys(); prefs.set('ai.byok', cfg); toast('Provider settings saved; API key stays in this tab only'); };
   const promptIn = h('textarea', { rows: 3, style: 'width:100%', placeholder: 'Ask something… e.g. "Write a formula to sum column B where column A is Lahore"' });
   const log = h('div', { class: 'chatlog' }, h('span', { class: 'muted' }, 'Answers appear here.'));
+  const fallback = h('input', { type: 'checkbox' });
   const send = async () => {
-    const key = keyIn.value.trim(); if (!key) return toast('Add your API key first');
+    const primary = pSel.value;
+    const key = keyIn.value.trim() || sessionKeys[primary];
+    if (!key) return toast('Add your API key first');
     if (!navigator.onLine) return toast('You are offline');
     const q = promptIn.value.trim(); if (!q) return;
     if (log.querySelector('.muted')) log.innerHTML = '';
-    log.append(h('div', { class: 'u' }, 'You: ' + q)); const a = h('div', {}, '…'); log.append(a); promptIn.value = '';
-    try { a.textContent = await ask(pSel.value, key, modelIn.value.trim() || PROVIDERS[pSel.value].model, q); } catch (e) { a.textContent = '⚠ ' + e.message; a.style.color = 'var(--danger)'; }
-    log.scrollTop = 1e9;
+    log.append(h('div', { class: 'u' }, 'You: ' + q));
+    const answer = h('div', {}, 'Working…'); log.append(answer); promptIn.value = '';
+    const candidates = [primary];
+    if (fallback.checked) for (const id of Object.keys(PROVIDERS)) if (id !== primary && sessionKeys[id]) candidates.push(id);
+    const errors = [];
+    for (const id of candidates) {
+      const candidateKey = id === primary ? key : sessionKeys[id];
+      try {
+        const result = await ask(id, candidateKey, cfg.models[id] || (id === primary ? modelIn.value.trim() : '') || PROVIDERS[id].model, q);
+        answer.textContent = (id === primary ? '' : 'Fallback provider: ' + PROVIDERS[id].label + '\\n\\n') + result;
+        log.scrollTop = 1e9; return;
+      } catch (e) { errors.push(PROVIDERS[id].label + ': ' + e.message); }
+    }
+    answer.textContent = 'No configured provider completed the request. ' + errors.join(' | ');
+    answer.style.color = 'var(--danger)'; log.scrollTop = 1e9;
   };
   promptIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); });
   page.append(h('div', { class: 'card' }, h('h2', { style: 'margin-top:0' }, 'Bring your own API key (optional)'),
     h("p", { class: "muted" }, "Advanced: use your own API key to chat right here. Your key stays in this tab’s session storage and is cleared when the tab session ends. It is sent directly to the provider you pick. RRR Tech Limited does not receive it. API usage is billed by the provider to your account."),
     h('div', { class: 'row' }, pSel, keyIn, h('label', {}, 'Model ', modelIn), btn('💾 Save', save), btn('🗑 Forget key', () => { delete sessionKeys[pSel.value]; persistSessionKeys(); keyIn.value = ''; toast('Key removed from this tab'); }), keyLink),
-    h('div', { style: 'margin-top:10px' }, promptIn, h('div', { class: 'row', style: 'margin:6px 0' }, h('button', { class: 'primary', onclick: send }, 'Send (Ctrl+Enter)')), log)));
+    h('div', { class: 'row', style: 'margin-top:8px' }, h('label', {}, fallback, ' Allow fallback to other configured providers (may incur provider charges; off by default).')),\n    h('div', { style: 'margin-top:10px' }, promptIn, h('div', { class: 'row', style: 'margin:6px 0' }, h('button', { class: 'primary', onclick: send }, 'Send (Ctrl+Enter)')), log)));
   view.append(wrap);
 }
