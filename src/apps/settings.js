@@ -1,4 +1,4 @@
-import { h, btn, download, pickFile, toast, prompt } from '../core/ui.js';
+import { h, btn, download, pickFile, toast, modal } from '../core/ui.js';
 import { listFiles } from '../core/store.js';
 import { createBackup, parseBackup, restoreBackup, encryptBackup, decryptBackup } from '../core/backup.js';
 
@@ -6,6 +6,7 @@ export async function mount(view) {
   const page=h('div',{class:'page settings-page',style:'max-width:980px;overflow:auto'});
   const summary=h('div',{class:'settings-stats'});
   const result=h('p',{class:'muted',role:'status'},'Your documents are stored locally in this browser or installed app.');
+  const askPassword=title=>{const input=h('input',{type:'password',autocomplete:'new-password',placeholder:'Backup password',style:'width:100%'});return modal(title,input,[{label:'Continue',primary:true,value:()=>input.value}]);};
   async function refresh(){
     const files=await listFiles();
     const counts=files.reduce((a,f)=>(a[f.app]=(a[f.app]||0)+1,a),{});
@@ -19,9 +20,9 @@ export async function mount(view) {
   };
   const exportEncrypted=async()=>{
     try{
-      const password=await prompt('Set backup password (minimum 10 characters)');
+      const password=await askPassword('Set backup password (minimum 10 characters)');
       if(password===null)return;
-      const confirmPassword=await prompt('Confirm backup password');
+      const confirmPassword=await askPassword('Confirm backup password');
       if(password!==confirmPassword)return toast('Passwords do not match');
       const backup=await createBackup();
       const envelope=await encryptBackup(backup,password);
@@ -35,7 +36,7 @@ export async function mount(view) {
       const raw=JSON.parse(f.data);
       let b;
       if(raw?.format==='rrr-office-encrypted-backup'){
-        const password=await prompt('Enter backup password');
+        const password=await askPassword('Enter backup password');
         if(password===null)return;
         b=await decryptBackup(raw,password);
       } else b=parseBackup(f.data);
