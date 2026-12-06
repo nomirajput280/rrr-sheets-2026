@@ -1,7 +1,7 @@
 // Default site content. The admin panel can override any key (stored in D1, no redeploy needed).
 const GH = 'https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/';
 export const DEFAULT_CONTENT = {
-  banner: { enabled: false, text: '🎉 RRR Sheets 2026 v2 is here: pivot tables, conditional formatting, 400+ formulas and more.', link: '/download/', linkText: 'Download free', tone: 'info' },
+  banner: { enabled: false, text: '🎉 RRR Office 2026 v2.1 is here: pivot tables, conditional formatting, 400+ formulas and more.', link: '/download/', linkText: 'Download free', tone: 'info' },
   manifest: {
     version: '2.1.0',
     released: '2026-11-29',
@@ -14,11 +14,11 @@ export const DEFAULT_CONTENT = {
     source: { url: 'https://github.com/nomirajput280/rrr-sheets-2026', size: '', label: 'Source code (GPL-3.0)' },
   },
   features: [
-    { icon: '📝', title: 'RRR Docs', text: 'Write letters, CVs, reports and books. Styles, tables, images, headers and footers, table of contents, page numbers, comments, word count. Opens and saves Word .docx and exports PDF.' },
-    { icon: '📊', title: 'RRR Sheets', text: '400+ Excel-compatible formulas including XLOOKUP, FILTER, SORT, UNIQUE and LET. Pivot tables, charts, conditional formatting, data validation, freeze panes and merged cells. Opens and saves .xlsx.' },
-    { icon: '🎞️', title: 'RRR Slides', text: 'Presentations with themes, transitions, speaker notes, a slide sorter and full-screen presenting. Exports PowerPoint .pptx, PDF and images.' },
+    { icon: '📝', title: 'RRR Word', text: 'Write letters, CVs, reports and books. Styles, tables, images, headers and footers, table of contents, page numbers, comments, word count. Opens and saves Word .docx and exports PDF.' },
+    { icon: '📊', title: 'RRR Excel', text: '400+ Excel-compatible formulas including XLOOKUP, FILTER, SORT, UNIQUE and LET. Pivot tables, charts, conditional formatting, data validation, freeze panes and merged cells. Opens and saves .xlsx.' },
+    { icon: '🎞️', title: 'RRR PowerPoint', text: 'Presentations with themes, transitions, speaker notes, a slide sorter and full-screen presenting. Exports PowerPoint .pptx, PDF and images.' },
     { icon: '🖼️', title: 'RRR Publisher', text: 'Flyers, posters, business cards, invitations, certificates and social posts from ready-made templates. Print-ready PDF, PNG and JPG.' },
-    { icon: '🗄️', title: 'RRR Base', text: 'A real SQLite database like Access: tables, forms, SQL queries and saved views. Import and export CSV and .sqlite.' },
+    { icon: '🗄️', title: 'RRR Access', text: 'A real SQLite database like Access: tables, forms, SQL queries and saved views. Import and export CSV and .sqlite.' },
     { icon: '💻', title: 'RRR Developer', text: 'A code editor with live HTML/CSS/JS preview, console and spreadsheet macros.' },
     { icon: '⇄', title: 'Data Compare', text: 'Find every difference between two texts or two spreadsheets, highlighted, with a downloadable report.' },
     { icon: '🤖', title: 'AI Hub', text: 'One place for AI Markaz, ChatGPT, Grok, Gemini, DeepSeek, Meta AI, Claude and Notion. Free plans open directly; any paid plan is paid by you to that provider.' },
