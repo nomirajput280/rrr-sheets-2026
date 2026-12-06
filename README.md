@@ -10,12 +10,12 @@ Reference library: https://rrr-sheets-2026.pages.dev/reference/ (keyboard shortc
 ## Download (v2.1.0)
 | Platform | Link |
 |---|---|
-| Windows 10/11 | [RRR-Office-2026-Setup.exe](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Office-2026-Setup.exe) (not code-signed yet → SmartScreen "More info → Run anyway"; see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)) |
+| Windows 10 Home/Pro 22H2 x64 and Windows 11 x64 | [RRR-Office-2026-Setup.exe](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Office-2026-Setup.exe) (not code-signed yet → SmartScreen "More info → Run anyway"; see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)) |
 | Linux | [RRR-Office-2026-linux-x86_64.AppImage](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Office-2026-linux-x86_64.AppImage) |
 | Android 7+ | https://rrr-sheets-2026.pages.dev/download/ |
 | iPhone / iPad / Mac / Chromebook | Install the web app: https://rrr-sheets-2026.pages.dev/app.html |
 
-Installers are built by GitHub Actions (`.github/workflows/release.yml`) whenever `RELEASE_VERSION` changes.
+Windows compatibility details: [docs/WINDOWS-COMPATIBILITY.md](docs/WINDOWS-COMPATIBILITY.md). Windows x86 (32-bit) is not supported. Windows 10 standard support ended on 14 October 2025; use the applicable ESU programme or upgrade Windows to remain security-supported.\n\nInstallers are built by GitHub Actions (`.github/workflows/release.yml`) whenever `RELEASE_VERSION` changes.
 Binary assets (icons, images) are stored base64-encoded in `tools/assets/`; run `node tools/restore-assets.cjs` after cloning.
 
 ## Windows app launchers
