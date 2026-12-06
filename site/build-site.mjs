@@ -38,7 +38,7 @@ function layout({ path: p, title, desc, body, jsonld = [], h1 }) {
 <header class="nav"><div class="wrap">
 <a class="brand" href="/"><img src="/icons/icon-64.png" width="36" height="36" alt="RRR Office logo"><span>RRR Office 2026<small>by RRR Tech Limited</small></span></a>
 <button class="menu" aria-label="Menu">☰</button>
-<nav aria-label="Main"><a href="/#apps">Apps</a><a href="/#features">Features</a><a href="/#compare">Compare</a><a href="/reference/">Shortcuts & formulas</a><a href="/download/">Download</a><a href="/about/">About</a><a href="/contact/">Contact</a><a class="btn p sm" href="/app.html">Open web app</a></nav>
+<nav aria-label="Main"><a href="/#apps">Apps</a><a href="/#features">Features</a><a href="/app.html#/ai-office">Office AI</a><a href="/#compare">Compare</a><a href="/reference/">Shortcuts & formulas</a><a href="/download/">Download</a><a href="/about/">About</a><a href="/contact/">Contact</a><a class="btn p sm" href="/app.html">Open web app</a></nav>
 </div></header>
 <main>
 ${body}
@@ -64,14 +64,21 @@ const SOFTWARE = { '@type': 'SoftwareApplication', name: 'RRR Office 2026', appl
 
 // ---------- HOME ----------
 const faqLD = { '@type': 'FAQPage', mainEntity: C.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+const routes = ['docs', 'sheets', 'slides', 'publisher', 'base', 'developer', 'compare', 'ai'];
+const apps = [
+  ...C.features.map((feature, index) => ({ ...feature, id: routes[index] })),
+  { id: 'notes', icon: '📓', title: 'RRR OneNote', text: 'Organise personal notes in notebooks.' },
+  { id: 'outlook', icon: '✉️', title: 'RRR Outlook', text: 'Manage local contacts, calendar entries and email drafts.' },
+  { id: 'ai-office', icon: '✦', title: 'RRR Office AI', text: 'Ask questions about supported files, draft office content and convert files locally.' },
+];
 const home = `
 <section class="hero"><div class="wrap">
 <div>
 <span class="eyebrow">✨ New: version <span data-ver>${VER}</span> · 100% free</span>
-<h1>The free office suite that <span class="grad">works offline</span>.</h1>
-<p class="lead">RRR Office 2026 gives you Word, Excel, PowerPoint, Publisher, Access, Developer, Data Compare, OneNote, Outlook and an AI Hub in one workspace. Open Word, Excel and PowerPoint files, keep your files on your own device, and pay nothing.</p>
+<h1>Create, analyse and present with <span class="grad">RRR Office</span>.</h1>
+<p class="lead">RRR Office 2026 gives you Word, Excel, PowerPoint, Publisher, Access, Developer, Data Compare, OneNote, Outlook and Office AI in one workspace. Edit Word, Excel and PowerPoint files on your device.</p>
 <div class="cta"><a id="rec-dl" class="btn p" href="/download/"><span>Download free</span> ↓</a><a class="btn g" href="/app.html">Open in browser →</a></div>
-<div class="trust"><span>No account</span><span>No ads</span><span>Works offline</span><span>Windows · Android · Linux · Web</span></div>
+<div class="trust"><span>No account</span><span>No ads</span><span>Works offline</span><span>Windows · Linux · Android · iPhone · Web</span></div>
 <p hidden style="margin-top:14px;color:#c6d1ee">⬇ <b data-dlcount>0</b> downloads so far</p>
 </div>
 <div style="position:relative"><div class="mock"><div class="bar"><i></i><i></i><i></i></div><img src="/shots/sheets.webp" alt="RRR Sheets spreadsheet with formulas and charts" width="1400" height="860" fetchpriority="high"></div>
@@ -79,12 +86,12 @@ const home = `
 </div></section>
 
 <section class="band" style="padding:34px 0"><div class="wrap stats">
-<div class="reveal"><b>8</b><span>apps in one suite</span></div><div class="reveal"><b>400+</b><span>spreadsheet formulas</span></div><div class="reveal"><b>Rs 0</b><span>free, forever</span></div><div class="reveal"><b>100%</b><span>offline capable</span></div>
+<div class="reveal"><b>${apps.length}</b><span>apps in one suite</span></div><div class="reveal"><b>400+</b><span>spreadsheet formulas</span></div><div class="reveal"><b>Rs 0</b><span>free, forever</span></div><div class="reveal"><b>100%</b><span>offline capable</span></div>
 </div></section>
 
 <section id="apps"><div class="wrap">
-<div class="sec-h reveal"><span class="k">One suite · Eight apps</span><h2>Everything you use Microsoft Office for, in one free app</h2><p>From school assignments to business accounts, RRR Office 2026 has the tool you need, with familiar menus and the keyboard shortcuts you already know.</p></div>
-<div class="apps" id="features-grid">${C.features.map((f) => `<article class="card reveal"><div class="ic">${f.icon}</div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p></article>`).join('')}</div>
+<div class="sec-h reveal"><span class="k">Office apps</span><h2>Choose an app and get to work</h2><p>From school assignments to business accounts, RRR Office 2026 has the tool you need, with familiar menus and the keyboard shortcuts you already know.</p></div>
+<div class="apps" id="features-grid">${apps.map((f) => `<article class="card reveal"><div class="ic" aria-hidden="true">${f.icon}</div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><a href="/app.html#/${f.id}">Open ${esc(f.title)} →</a></article>`).join('')}</div>
 </div></section>
 
 <section id="features" class="band"><div class="wrap" style="display:grid;gap:90px">
@@ -114,7 +121,7 @@ const home = `
 <div class="sec-h reveal"><span class="k">Download</span><h2>Get RRR Office 2026 on every device</h2><p>Version <span data-ver>${VER}</span>. Free, with no account and no ads.</p></div>
 <div class="dl">
 <div class="card reveal" data-plat="windows"><div class="ic">🪟</div><h3>Windows</h3><p data-label="windows">${esc(C.manifest.windows.label)}</p><span class="meta">Installer · <span data-size="windows">${esc(C.manifest.windows.size)}</span></span>${dlBtn('windows', '⬇ Download for Windows', 'btn p', 'home')}</div>
-<div class="card reveal" data-plat="android"><div class="ic">🤖</div><h3>Android</h3><p data-label="android">${esc(C.manifest.android.label)}</p><span class="meta">APK · <span data-size="android">${esc(C.manifest.android.size)}</span></span>${dlBtn('android', '⬇ Download APK', 'btn p', 'home')}</div>
+<div class="card reveal" data-plat="android"><div class="ic">🤖</div><h3>Android</h3><p data-label="android">${esc(C.manifest.android.label)}</p><a class="btn p" href="/download/">Install on Android →</a></div>
 <div class="card reveal" data-plat="linux"><div class="ic">🐧</div><h3>Linux</h3><p data-label="linux">${esc(C.manifest.linux.label)}</p><span class="meta">AppImage · <span data-size="linux">${esc(C.manifest.linux.size)}</span></span>${dlBtn('linux', '⬇ Download AppImage', 'btn p', 'home')}</div>
 </div>
 <p style="text-align:center;margin-top:22px"><a href="/download/">macOS, iPhone, iPad and Chromebook → install the web app</a></p>
@@ -138,15 +145,15 @@ const home = `
 page('index.html', layout({ path: '/', title: 'RRR Office 2026: Free MS Office Alternative, Works Offline | RRR Tech Limited', desc: 'Free offline office suite: Docs (Word), Sheets (Excel, 400+ formulas), Slides (PowerPoint), Publisher, Database and AI Hub. Opens .docx, .xlsx, .pptx. For Windows, Android, Linux and web. No account needed.', body: home, jsonld: [SOFTWARE, faqLD, { '@type': 'WebSite', name: 'RRR Office 2026', url: SITE + '/', publisher: { '@id': SITE + '/#org' }, inLanguage: ['en', 'ur'] }] }));
 
 // ---------- DOWNLOAD ----------
-const steps = { windows: ['Download the installer.', 'Open it. If Windows SmartScreen appears, click “More info” → “Run anyway” (the installer is not code-signed yet).', 'Follow the steps, then start RRR Office 2026 from the Start menu.'], android: ['Download the APK on your phone.', 'Open it and allow “Install unknown apps” for your browser if asked.', 'Tap Install. It works fully offline.'], linux: ['Download the AppImage.', 'Make it executable: chmod +x RRR-Sheets-2026*.AppImage', 'Double-click it or run it from a terminal.'], mac: ['Open the web app in Safari or Chrome.', 'Safari: File → Add to Dock. Chrome/Edge: click the install icon in the address bar.', 'It opens like a normal app and works offline. A native .dmg is coming.'], ios: ['Open the web app in Safari.', 'Tap Share → Add to Home Screen.', 'Open RRR Sheets from your home screen. It works offline.'] };
+const steps = { windows: ['Download the installer.', 'Verify the SHA-256 checksum against the official GitHub release before opening the installer.', 'Follow the installer, then open RRR Office or an individual app from the RRR Tech Limited folder in Start.'], android: ['Open the web app in Chrome on your Android device.', 'Open Chrome’s menu and tap Install app or Add to Home screen.', 'Open RRR Office from your home screen.'], linux: ['Download the AppImage.', 'Make it executable: chmod +x RRR-Sheets-2026*.AppImage', 'Double-click it or run it from a terminal.'], mac: ['Open the web app in Safari or Chrome.', 'Safari: File → Add to Dock. Chrome/Edge: click the install icon in the address bar.', 'It opens like a normal app and works offline. A native .dmg is coming.'], ios: ['Open the web app in Safari.', 'Tap Share → Add to Home Screen.', 'Open RRR Sheets from your home screen. It works offline.'] };
 const dlCard = (p, icon, title, btnLabel, kind) => `<div class="card reveal" data-plat="${p}"><div class="ic">${icon}</div><h3>${title}</h3><p data-label="${p}">${esc(C.manifest[p].label)}</p>${C.manifest[p].size ? `<span class="meta">${kind} · <span data-size="${p}">${esc(C.manifest[p].size)}</span></span>` : ''}<ol style="color:var(--muted);font-size:14.5px;padding-left:18px">${steps[p].map((s) => `<li>${esc(s)}</li>`).join('')}</ol>${dlBtn(p, btnLabel, 'btn p', 'download')}</div>`;
-page('download/index.html', layout({ path: '/download/', title: 'Download RRR Office 2026 Free for Windows, Android, Linux, Mac & iPhone', desc: 'Download RRR Office 2026, the free offline MS Office alternative. Windows installer, Android APK, Linux AppImage, and an installable web app for Mac, iPhone, iPad and Chromebook.', jsonld: [SOFTWARE], body: `
-<div class="page-h"><div class="wrap"><h1>Download RRR Office 2026</h1><p>Free for everyone. Version <span data-ver>${VER}</span>. All apps work offline and your files stay on your own device.</p></div></div>
+page('download/index.html', layout({ path: '/download/', title: 'Download RRR Office 2026 Free for Windows, Android, Linux, Mac & iPhone', desc: 'Download RRR Office 2026, the free offline MS Office alternative. Windows installer, Linux AppImage and an installable web app for Android, Mac, iPhone, iPad and Chromebook.', jsonld: [SOFTWARE], body: `
+<div class="page-h"><div class="wrap"><h1>Download RRR Office 2026</h1><p>Free for everyone. Version <span data-ver>${VER}</span>. Editors work offline once installed. Office AI cloud requests require internet.</p></div></div>
 <section><div class="wrap">
-<div class="dl">${dlCard('windows', '🪟', 'Windows 10 / 11', '⬇ Download for Windows', 'Installer')}${dlCard('android', '🤖', 'Android', '⬇ Download APK', 'APK')}${dlCard('linux', '🐧', 'Linux', '⬇ Download AppImage', 'AppImage')}${dlCard('mac', '🍎', 'macOS', 'Open web app →', '')}${dlCard('ios', '📱', 'iPhone & iPad', 'Open web app →', '')}
+<div class="dl">${dlCard('windows', '🪟', 'Windows 10 / 11', '⬇ Download for Windows', 'Installer')}${dlCard('android', '🤖', 'Android', 'Open web app →', '')}${dlCard('linux', '🐧', 'Linux', '⬇ Download AppImage', 'AppImage')}${dlCard('mac', '🍎', 'macOS', 'Open web app →', '')}${dlCard('ios', '📱', 'iPhone & iPad', 'Open web app →', '')}
 <div class="card reveal"><div class="ic">🌐</div><h3>Any browser</h3><p>Use RRR Sheets right now in Chrome, Edge, Firefox or Safari, with nothing to install. Install it as an app for offline use.</p><a class="btn o" href="/app.html" style="justify-content:center;margin-top:auto">Open web app →</a><a class="btn p" href="/app.html" data-install hidden style="justify-content:center">Install web app</a></div>
 </div>
-<div class="note" style="margin-top:28px">🔐 <b>Safe downloads.</b> Installers are built automatically from the public source code on GitHub, and SHA-256 checksums are published with every <a href="${REPO}/releases" rel="noopener">release</a>. Windows may show a SmartScreen notice because the installer is not code-signed yet. We are applying for free code signing for open-source projects.</div>
+<div class="note" style="margin-top:28px">🔐 <b>Safe downloads.</b> Installers are built automatically from the public source code on GitHub, and SHA-256 checksums are published with every <a href="${REPO}/releases" rel="noopener">release</a>. Windows may show a SmartScreen notice because the installer is not code-signed yet.</div>
 </div></section>` }));
 
 // ---------- ABOUT ----------
@@ -177,7 +184,7 @@ prose('/privacy/', 'Privacy Policy | RRR Office 2026', 'How RRR Office 2026 and 
 <h2>3. Feedback</h2><p>If you send feedback, we store your message, your rating, the app and platform you mention, the app version, your country, and your email address only if you choose to give it. We use it to improve RRR Office and, if you gave an email, to reply to you. You can ask us to delete your feedback at any time.</p>
 <h2>4. Anonymous usage statistics (optional, off by default)</h2><p>In the app under Account you can turn on “Share anonymous usage statistics”. If you do, the app sends once a day: a random installation ID, the edition (Free/Pro), platform, app version and your country. Your product key, files and personal information are never sent. You can turn it off at any time.</p>
 <h2>5. Product key</h2><p>Each installation generates a product key locally on your device. It is stored on your device and is not sent to us unless you activate a future Pro licence.</p>
-<h2>6. AI Hub and third-party links</h2><p>AI Hub opens third-party services (such as ChatGPT, Gemini, Claude, Grok, DeepSeek, Meta AI, Notion and AI Markaz) in your browser. Their own privacy policies apply. If you enter your own API key for an AI service, it is stored only on your device and sent only to that provider.</p>
+<h2>6. AI Hub and third-party links</h2><p>AI Hub opens third-party services (such as ChatGPT, Gemini, Claude, Grok, DeepSeek, Meta AI, Notion and AI Markaz) in your browser. Their own privacy policies apply. Office AI extracts supported file text locally. When you ask a question with Gemini configured, the prompt and included file excerpts are sent to Google Gemini. Your key is kept in memory for the current Office AI view.</p>
 <h2>7. Cookies</h2><p>The public website does not use advertising or tracking cookies. The app uses your browser's local storage to save your files and settings.</p>
 <h2>8. Hosting</h2><p>The website is hosted on Cloudflare and installers are hosted on GitHub. These providers may process technical data (such as IP addresses) to deliver the service securely, under their own privacy policies.</p>
 <h2>9. Children</h2><p>RRR Sheets can be used by students of all ages. We do not knowingly collect personal information from children.</p>

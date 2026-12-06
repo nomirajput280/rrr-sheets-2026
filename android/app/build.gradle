@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
 def rrrProps = new Properties()
-def rrrPropsFile = file('/workspace/rrr-sheets-2026/keys/keystore.properties')
+def rrrPropsFile = rootProject.file(findProperty('rrrKeystoreProperties') ?: '../keys/keystore.properties')
 if (rrrPropsFile.exists()) { rrrPropsFile.withInputStream { rrrProps.load(it) } }
 
 android {
@@ -21,8 +21,8 @@ android {
         applicationId "com.rrrtech.sheets2026"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "2.0.0"
+        versionCode 3
+        versionName rootProject.file('../RELEASE_VERSION').text.trim()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

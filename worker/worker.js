@@ -62,6 +62,11 @@ async function rateLimit(env, k, max, ttlSec) {
 async function getContent(env) {
   const out = structuredClone(DEFAULT_CONTENT);
   try { const { results } = await env.DB.prepare('SELECT k, v FROM content').all(); for (const r of results) { if (r.k.startsWith('__')) continue; try { out[r.k] = JSON.parse(r.v); } catch {} } } catch {}
+  // Admin download overrides apply only to the release they were configured for.
+  const release = DEFAULT_CONTENT.manifest;
+  out.manifest = out.manifest?.version === release.version
+    ? { ...release, ...out.manifest, version: release.version }
+    : structuredClone(release);
   return out;
 }
 

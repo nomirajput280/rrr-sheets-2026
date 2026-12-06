@@ -12,9 +12,9 @@
   fetch('/api/content').then((r) => (r.ok ? r.json() : null)).then((c) => {
     if (!c) return;
     if (c.banner?.enabled && c.banner.text) { const b = document.createElement('div'); b.className = 'banner ' + (c.banner.tone || ''); b.innerHTML = esc(c.banner.text) + (c.banner.link ? ` <a href="${esc(c.banner.link)}">${esc(c.banner.linkText || 'Learn more')} →</a>` : ''); document.body.prepend(b); }
-    const fg = $('#features-grid'); if (fg && Array.isArray(c.features) && c.features.length) fg.innerHTML = c.features.map((f) => `<article class="card reveal in"><div class="ic">${esc(f.icon)}</div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p></article>`).join('');
+
     const fq = $('#faq-list'); if (fq && Array.isArray(c.faq) && c.faq.length) fq.innerHTML = c.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('');
-    const m = c.manifest || {}; $$('[data-ver]').forEach((el) => (el.textContent = m.version || el.textContent));
+    const m = c.manifest || {};
     $$('[data-size]').forEach((el) => { const p = m[el.dataset.size]; if (p?.size) el.textContent = p.size; });
     $$('[data-label]').forEach((el) => { const p = m[el.dataset.label]; if (p?.label) el.textContent = p.label; });
     if (c.downloadsTotal != null) $$('[data-dlcount]').forEach((el) => { el.textContent = Number(c.downloadsTotal).toLocaleString(); el.closest('[hidden]')?.removeAttribute('hidden'); });
@@ -26,8 +26,8 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
   // recommended download for this device
   const ua = navigator.userAgent; const plat = /android/i.test(ua) ? 'android' : /iphone|ipad/i.test(ua) ? 'ios' : /mac/i.test(ua) ? 'mac' : /linux/i.test(ua) && !/cros/i.test(ua) ? 'linux' : /windows/i.test(ua) ? 'windows' : null;
-  const rec = $('#rec-dl'); const names = { windows: 'Download for Windows', linux: 'Download for Linux', android: 'Download for Android', mac: 'Open on Mac', ios: 'Open on iPhone' };
-  if (rec && plat) { rec.href = plat === 'mac' || plat === 'ios' ? '/app.html' : `/api/download?platform=${plat}&src=hero`; rec.querySelector('span').textContent = names[plat]; }
+  const rec = $('#rec-dl'); const names = { windows: 'Download for Windows', linux: 'Download for Linux', android: 'Install on Android', mac: 'Open on Mac', ios: 'Open on iPhone' };
+  if (rec && plat) { rec.href = plat === 'android' ? '/download/' : plat === 'mac' || plat === 'ios' ? '/app.html' : `/api/download?platform=${plat}&src=hero`; rec.querySelector('span').textContent = names[plat]; }
   $$(`.dl [data-plat="${plat}"]`).forEach((c) => c.classList.add('mine'));
   // feedback form
   const f = $('#feedback-form');

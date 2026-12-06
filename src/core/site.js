@@ -1,7 +1,8 @@
 // Connection to the RRR Sheets website: feedback, download links, opt-in anonymous usage ping
 import { h, modal, toast } from './ui.js';
+import { version as VERSION } from '../../package.json';
 import { getLicense } from './license.js';
-export const VERSION = '2.0.0';
+export { version as VERSION } from '../../package.json';
 export const PUBLIC_SITE = 'https://rrr-sheets-2026.pages.dev';
 const native = () => !!(window.Capacitor?.isNativePlatform?.() || window.rrrDesktop);
 export const SITE = !native() && /^https?:$/.test(location.protocol) ? location.origin : PUBLIC_SITE;

@@ -3,8 +3,8 @@ import { installBtn } from '../main.js';
 import { SITE, VERSION } from '../core/site.js';
 
 const PLATFORMS = [
-  { id: 'windows', icon: '🪟', title: 'Windows 10 / 11', how: ['Download the installer.', 'If SmartScreen appears, click "More info" → "Run anyway" (not code-signed yet).', 'Start "RRR Sheets 2026" from the Start menu.'] },
-  { id: 'android', icon: '🤖', title: 'Android', how: ['Download the APK on your phone.', 'Allow "Install unknown apps" if asked.', 'Tap Install. Works fully offline.'] },
+  { id: 'windows', icon: '🪟', title: 'Windows 10 / 11', how: ['Download the installer.', 'Verify its SHA-256 checksum against the official release.', 'Start "RRR Sheets 2026" from the Start menu.'] },
+  { id: 'android', icon: '🤖', title: 'Android', web: true, how: ['Open the web app in Chrome.', 'In the Chrome menu, choose Install app or Add to Home screen.'] },
   { id: 'linux', icon: '🐧', title: 'Linux (AppImage)', how: ['Download the AppImage.', 'chmod +x RRR-Sheets-2026*.AppImage', 'Run it.'] },
   { id: 'mac', icon: '🍎', title: 'macOS', web: true, how: ['Open the web app in Safari → File → Add to Dock, or Chrome/Edge → Install.', 'A native .dmg is coming.'] },
   { id: 'ios', icon: '📱', title: 'iPhone / iPad', web: true, how: ['Open the web app in Safari.', 'Share → Add to Home Screen.'] },
@@ -13,7 +13,7 @@ const PLATFORMS = [
 export async function mount(view) {
   let man = {};
   try { man = (await (await fetch(SITE + '/api/content', { cache: 'no-cache' })).json()).manifest || {}; } catch {}
-  view.append(h('h1', {}, 'Download RRR Sheets 2026'), h('p', { class: 'muted' }, `Free for everyone. Latest version ${man.version || VERSION}. All apps work offline and your files stay on your own device.`),
+  view.append(h('h1', {}, 'Download RRR Sheets 2026'), h('p', { class: 'muted' }, `Free for everyone. Latest version ${man.version || VERSION}. Editors work offline once installed. Cloud AI requires internet.`),
     h('div', { class: 'card' }, h('h2', { style: 'margin-top:0' }, '⚡ Install the web app (all devices)'), h('p', {}, 'Chrome, Edge, Brave or Samsung Internet: click Install below or the install icon in the address bar. On iPhone use Safari → Share → Add to Home Screen.'), installBtn()));
   const grid = h('div', { class: 'dl-grid' });
   for (const p of PLATFORMS) {

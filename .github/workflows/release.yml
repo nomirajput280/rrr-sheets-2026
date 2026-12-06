@@ -59,6 +59,22 @@ jobs:
         run: npm run dist:${{ matrix.target }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          WIN_CSC_LINK: ${{ matrix.target == 'win' && secrets.WIN_CSC_LINK || '' }}
+          WIN_CSC_KEY_PASSWORD: ${{ matrix.target == 'win' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+
+      - name: Verify Windows installer before publication
+        if: matrix.target == 'win'
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_CONFIGURED: ${{ secrets.WIN_CSC_LINK != '' }}
+        run: |
+          $installer = Get-ChildItem electron/dist/*Setup*.exe | Select-Object -First 1
+          if (-not $installer) { throw "Windows installer was not generated." }
+          if ($env:WINDOWS_SIGNING_CONFIGURED -eq 'true' -and (Get-AuthenticodeSignature $installer.FullName).Status -ne 'Valid') {
+            throw "The Windows signing configuration did not produce a trusted signature."
+          }
+          $version = (Get-Content RELEASE_VERSION -Raw).Trim()
+          if ($installer.VersionInfo.ProductVersion -ne $version) { throw "Installer version does not match $version." }
 
       - name: Prepare release artifact
         shell: bash
