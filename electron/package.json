@@ -14,7 +14,7 @@
     "copy-web": "node copy-web.cjs",
     "start": "npm run copy-web && electron .",
     "dist:linux": "npm run copy-web && electron-builder --linux AppImage",
-    "dist:win": "npm run copy-web && electron-builder --win nsis",
+    "dist:win": "npm run copy-web && electron-builder --win nsis --x64",
     "dist:mac": "npm run copy-web && electron-builder --mac dmg"
   },
   "build": {
@@ -79,7 +79,7 @@
     }
   },
   "devDependencies": {
-    "electron": "^45.5.0",
+    "electron": "^45.6.1",
     "electron-builder": "^26.18.0"
   }
 }
