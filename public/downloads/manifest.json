@@ -1,4 +1,7 @@
 {
-  "version": "1.0.0",
-  "android": { "url": "./downloads/RRR-Sheets-2026.apk", "size": "6 MB" }
+  "version": "2.1.0",
+  "android": {
+    "url": "./downloads/RRR-Sheets-2026.apk",
+    "size": "6 MB"
+  }
 }
