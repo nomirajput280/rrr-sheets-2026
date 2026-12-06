@@ -66,6 +66,11 @@ jobs:
           $installDir = Join-Path $env:RUNNER_TEMP "rrr-office-install-smoke"
           Start-Process -FilePath $installer.FullName -ArgumentList @("/S", "/D=$installDir") -Wait
           $app = Join-Path $installDir "RRR Office 2026.exe"
+          $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\RRR Tech Limited"
+          $shortcuts = @("RRR Office 2026","RRR Word","RRR Excel","RRR PowerPoint","RRR Publisher","RRR Access","RRR Developer","RRR Data Compare","RRR AI Hub","RRR OneNote","RRR Outlook","Workspace & Backup")
+          foreach ($name in $shortcuts) {
+            if (-not (Test-Path (Join-Path $startMenu ($name + ".lnk")))) { throw "Missing Start Menu shortcut: $name" }
+          }
           if (-not (Test-Path $app)) {
             Get-ChildItem -Force $installDir -ErrorAction SilentlyContinue | Format-Table FullName
             throw "RRR Office executable was not found after installation."
@@ -74,6 +79,7 @@ jobs:
           if (-not (Test-Path $uninstaller)) { throw "Uninstaller was not generated." }
           Start-Process -FilePath $uninstaller -ArgumentList "/S" -Wait
           if (Test-Path $installDir) { throw "Installer did not remove the application directory." }
+          if (Test-Path $startMenu) { throw "Installer did not remove its Start Menu shortcuts." }
       - name: Upload test installer
         uses: actions/upload-artifact@v4
         with:
