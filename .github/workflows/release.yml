@@ -2,11 +2,6 @@ name: Release RRR Office installers
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - RELEASE_VERSION
 
 permissions:
   contents: write
