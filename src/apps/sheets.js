@@ -763,5 +763,6 @@ export async function mount(view, params) {
 
   // expose minimal API for tests/macros
   window.__rrrSheets = { setRaw: (ref, v) => { const p = parseRef(ref); setRaw(p.r, p.c, v); }, value: (ref) => { const p = parseRef(ref); return fmtVal(getVal(p.r, p.c)); }, select: (ref) => { const p = parseRef(ref); select(p.r, p.c); }, selectRange: (a, b, at) => { const p = parseRef(a), q = parseRef(b), z = at ? parseRef(at) : p; sel = { r1: p.r, c1: p.c, r2: q.r, c2: q.c }; act = { r: z.r, c: z.c }; paintSel(); }, book: () => book, render: () => renderGrid() };
-  return () => { removeEventListener('mouseup', mu); ac.remove(); ctxMenu.remove(); fb.bar._cleanup(); charts.forEach((c) => c.chart.destroy()); hf?.destroy(); delete window.__rrrSheets; };
+  const autoSaveTimer = setInterval(() => { if (fb.id) fb.save(true).catch(() => {}); }, 20000);
+  return () => { clearInterval(autoSaveTimer); if (fb.id) fb.save(true).catch(() => {}); removeEventListener('mouseup', mu); ac.remove(); ctxMenu.remove(); fb.bar._cleanup(); charts.forEach((c) => c.chart.destroy()); hf?.destroy(); delete window.__rrrSheets; };
 }
