@@ -2,7 +2,7 @@ import { h, btn, sel, group, fileBar, download, pickFile, toast, modal, prompt, 
 
 const FONTS = ['Calibri', 'Arial', 'Times New Roman', 'Georgia', 'Verdana', 'Tahoma', 'Courier New', 'Trebuchet MS', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq'];
 const SIZES = [['1', '8'], ['2', '10'], ['3', '12'], ['4', '14'], ['5', '18'], ['6', '24'], ['7', '36']];
-const WELCOME = `<h1>Welcome to RRR Docs</h1><p>Start typing your document here. Use the toolbar above for <b>bold</b>, <i>italic</i>, <u>underline</u>, headings, lists, tables and images.</p><p>Save with <b>Ctrl+S</b> (stored on this device), export to <b>.docx</b> for Microsoft Word / LibreOffice, or <b>Print / PDF</b>.</p>`;
+const WELCOME = `<h1>Welcome to RRR Word</h1><p>Start typing your document here. Use the toolbar above for <b>bold</b>, <i>italic</i>, <u>underline</u>, headings, lists, tables and images.</p><p>Save with <b>Ctrl+S</b> (stored on this device), export to <b>.docx</b> for Microsoft Word / LibreOffice, or <b>Print / PDF</b>.</p>`;
 
 export async function mount(view, params) {
   let name = 'Untitled';
@@ -206,7 +206,7 @@ export async function mount(view, params) {
     group('Review', btn('💬 Comment', addComment, 'New comment (Ctrl+Alt+M)'), trackBtn, btn('✔ Accept all', () => acceptAll(true), 'Accept all changes'), btn('✖ Reject all', () => acceptAll(false), 'Reject all changes'), spellBtn, btn('Σ Word count', wordCount, 'Word count (Ctrl+Shift+G)')),
     group('Layout', sel([['a4', 'A4'], ['letter', 'Letter'], ['web', 'Web view']], (v) => { layout.size = v; applyLayout(); }, 'Page size'), btn('⟲ Orientation', () => { layout.landscape = !layout.landscape; applyLayout(); }, 'Portrait / Landscape')),
   );
-  const status = h('div', { class: 'statusbar' }, h('span', { id: 'wc' }, ''), h('span', {}, 'RRR Docs · offline'));
+  const status = h('div', { class: 'statusbar' }, h('span', { id: 'wc' }, ''), h('span', {}, 'RRR Word · offline'));
   const countWords = () => { const t = paper.innerText.trim(); const n = updatePages(); status.firstChild.textContent = `Page count: ${n} · ${t ? t.split(/\s+/).length : 0} words · ${t.length} characters${track ? ' · Track changes ON' : ''}`; };
   const updateState = () => { for (const [cmd, b] of Object.entries(stateBtns)) { try { b.classList.toggle('on', document.queryCommandState(cmd)); } catch {} } };
   paper.addEventListener('input', () => { countWords(); });
