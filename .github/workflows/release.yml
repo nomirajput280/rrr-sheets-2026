@@ -25,10 +25,10 @@ jobs:
             target: linux
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -38,6 +38,9 @@ jobs:
 
       - name: Install web dependencies
         run: npm ci
+
+      - name: Enforce web dependency security gate
+        run: npm audit --audit-level=moderate
 
       - name: Build web application
         run: npm run build
@@ -49,6 +52,10 @@ jobs:
       - name: Install desktop dependencies
         working-directory: electron
         run: npm ci
+
+      - name: Enforce desktop dependency security gate
+        working-directory: electron
+        run: npm audit --audit-level=moderate
 
       - name: Build desktop installer
         working-directory: electron
@@ -67,7 +74,7 @@ jobs:
           fi
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: installer-${{ matrix.target }}
           path: out/*
@@ -82,7 +89,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Download installers
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           path: out
           pattern: installer-*
