@@ -10,7 +10,7 @@ const allowedApps = new Set(['docs','sheets','slides','publisher','base','develo
 function encodeValue(_key, value) {
   if (value instanceof Uint8Array) return { __rrr_type: 'Uint8Array', data: Array.from(value) };
   if (value instanceof ArrayBuffer) return { __rrr_type: 'ArrayBuffer', data: Array.from(new Uint8Array(value)) };
-  if (typeof Blob !== 'undefined' && value instanceof Blob) return { __rrr_type: 'Blob', type: value.type, data: null };
+  if (typeof Blob !== 'undefined' && value instanceof Blob) throw new Error('Blob attachments are not yet supported in portable backups. Export them separately first.');
   return value;
 }
 function decodeValue(_key, value) {
