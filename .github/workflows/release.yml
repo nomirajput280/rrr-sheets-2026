@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p out
-          if [ "${{ matrix.target }}" = "win" ]; then cp electron/dist/*.exe out/RRR-Sheets-2026-Setup.exe; else cp electron/dist/*.AppImage out/RRR-Sheets-2026-linux-x86_64.AppImage; fi
+          if [ "${{ matrix.target }}" = "win" ]; then cp electron/dist/*.exe out/RRR-Office-2026-Setup.exe; else cp electron/dist/*.AppImage out/RRR-Office-2026-linux-x86_64.AppImage; fi
       # Optional free code signing for open-source projects (SignPath Foundation). Enabled once the
       # SIGNPATH_API_TOKEN secret and organisation are configured; see docs/CODE-SIGNING.md.
       - name: Upload unsigned artifact for signing
@@ -75,7 +75,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.v.outputs.version }}
-          name: RRR Sheets 2026 v${{ steps.v.outputs.version }}
+          name: RRR Office 2026 v${{ steps.v.outputs.version }}
           make_latest: true
           body: |
             **RRR Sheets 2026 v${{ steps.v.outputs.version }}** · Powered by RRR Tech Limited
