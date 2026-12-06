@@ -24,9 +24,9 @@ export const DEFAULT_CONTENT = {
     { icon: '🤖', title: 'AI Hub', text: 'One place for AI Markaz, ChatGPT, Grok, Gemini, DeepSeek, Meta AI, Claude and Notion. Free plans open directly; any paid plan is paid by you to that provider.' },
   ],
   faq: [
-    { q: 'Is RRR Sheets 2026 really free?', a: 'Yes. Every app is free to use, with no account, no trial period and no adverts.' },
+    { q: 'Is RRR Excel 2026 really free?', a: 'Yes. Every app is free to use, with no account, no trial period and no adverts.' },
     { q: 'Does it work without internet?', a: 'Yes. The desktop and Android apps work fully offline. The web app also works offline after your first visit.' },
-    { q: 'Can I open my Microsoft Word, Excel and PowerPoint files?', a: 'Yes. RRR Docs opens and saves .docx, RRR Sheets opens and saves .xlsx, .xls, .ods and .csv, and RRR Slides saves .pptx. Very complex layouts and macros may not look exactly the same.' },
+    { q: 'Can I open my Microsoft Word, Excel and PowerPoint files?', a: 'Yes. RRR Word opens and saves .docx, RRR Excel opens and saves .xlsx, .xls, .ods and .csv, and RRR PowerPoint saves .pptx. Very complex layouts and macros may not look exactly the same.' },
     { q: 'Where are my files stored?', a: 'On your own device. Your documents are not uploaded to our servers.' },
     { q: 'Which devices are supported?', a: 'Windows 10/11, Linux, Android 7+, and any modern browser on macOS, iPhone, iPad and Chromebook (as an installable web app).' },
     { q: 'Windows shows a SmartScreen warning. Is it safe?', a: 'The installer is not code-signed yet, so Windows shows a warning for new apps. Click "More info" then "Run anyway". The full source code is public, and SHA-256 checksums are published with every release.' },
