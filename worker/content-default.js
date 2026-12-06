@@ -1,10 +1,10 @@
 // Default site content. The admin panel can override any key (stored in D1, no redeploy needed).
 const GH = 'https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/';
 export const DEFAULT_CONTENT = {
-  banner: { enabled: false, text: '🎉 RRR Office 2026 v2.1 is here: pivot tables, conditional formatting, 400+ formulas and more.', link: '/download/', linkText: 'Download free', tone: 'info' },
+  banner: { enabled: false, text: '🎉 RRR Office 2026 v3.0.0 is here: pivot tables, conditional formatting, 400+ formulas and more.', link: '/download/', linkText: 'Download free', tone: 'info' },
   manifest: {
-    version: '2.1.0',
-    released: '2026-11-29',
+    version: '3.0.0',
+    released: '2026-12-06',
     windows: { url: GH + 'RRR-Office-2026-Setup.exe', size: '≈ 95 MB', label: 'Windows 10 / 11 (64-bit)' },
     linux: { url: GH + 'RRR-Office-2026-linux-x86_64.AppImage', size: '≈ 120 MB', label: 'Linux AppImage (64-bit)' },
     android: { url: '/downloads/RRR-Sheets-2026.apk', size: '≈ 6 MB', label: 'Android 7.0+ (APK)' },
