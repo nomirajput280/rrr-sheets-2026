@@ -89,6 +89,7 @@ export async function mount(view) {
   page.append(h('div', { class: 'card' }, h('h2', { style: 'margin-top:0' }, 'Bring your own API key (optional)'),
     h("p", { class: "muted" }, "Advanced: use your own API key to chat right here. Your key stays in this tab’s session storage and is cleared when the tab session ends. It is sent directly to the provider you pick. RRR Tech Limited does not receive it. API usage is billed by the provider to your account."),
     h('div', { class: 'row' }, pSel, keyIn, h('label', {}, 'Model ', modelIn), btn('💾 Save', save), btn('🗑 Forget key', () => { delete sessionKeys[pSel.value]; persistSessionKeys(); keyIn.value = ''; toast('Key removed from this tab'); }), keyLink),
-    h('div', { class: 'row', style: 'margin-top:8px' }, h('label', {}, fallback, ' Allow fallback to other configured providers (may incur provider charges; off by default).')),\n    h('div', { style: 'margin-top:10px' }, promptIn, h('div', { class: 'row', style: 'margin:6px 0' }, h('button', { class: 'primary', onclick: send }, 'Send (Ctrl+Enter)')), log)));
+    h('div', { class: 'row', style: 'margin-top:8px' }, h('label', {}, fallback, ' Allow fallback to other configured providers (may incur provider charges; off by default).')),
+    h('div', { style: 'margin-top:10px' }, promptIn, h('div', { class: 'row', style: 'margin:6px 0' }, h('button', { class: 'primary', onclick: send }, 'Send (Ctrl+Enter)')), log)));
   view.append(wrap);
 }
