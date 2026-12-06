@@ -199,15 +199,15 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
   // RRR AI OFFICE
   await pg.goto(APP + '#/ai-office'); await pg.waitForSelector('.ai-office-chat');
   ok('AI Office workspace loads', (await pg.locator('h1').filter({ hasText: 'RRR AI Office' }).count()) === 1);
-  await pg.locator('.ai-office-files input[type=file]').count().catch(() => 0);
   const attachInput = pg.locator('input[type=file][multiple]');
   await attachInput.setInputFiles({ name: 'office-notes.txt', mimeType: 'text/plain', buffer: Buffer.from('RRR Office supports Word, Excel and PowerPoint.') });
   await pg.waitForFunction(() => document.querySelector('.ai-office-files')?.innerText.includes('office-notes.txt'));
   ok('AI Office attaches and extracts TXT', (await pg.locator('.ai-office-files').innerText()).includes('extracted characters'));
   await pg.locator('input[type=file][accept*=".txt"]').setInputFiles({ name: 'convert.txt', mimeType: 'text/plain', buffer: Buffer.from('RRR Office conversion test') });
   const dlEvent = pg.waitForEvent('download');
-  await pg.locator('.ai-office-converter button').click().catch(() => {});
-  await dlEvent.catch(() => null);
+  await pg.locator('.ai-office-converter button').click();
+  const converted = await dlEvent;
+  ok('AI Office local TXT conversion', converted.suggestedFilename().endsWith('.txt'));
 
 
   // Download / About / theme / lang
