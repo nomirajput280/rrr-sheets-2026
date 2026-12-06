@@ -9,7 +9,7 @@ const hash = (f) => crypto.createHash('sha1').update(fs.readFileSync(f)).digest(
 fs.mkdirSync(path.join(DIST, 'site'), { recursive: true });
 for (const f of ['site.css', 'site.js']) fs.copyFileSync(path.join(ROOT, 'site', f), path.join(DIST, 'site', f));
 const CSSV = hash(path.join(ROOT, 'site/site.css')), JSV = hash(path.join(ROOT, 'site/site.js'));
-const KEYWORDS = 'MS Office alternative free, free Microsoft Office alternative, free Excel alternative Pakistan, free Word alternative, free PowerPoint alternative, offline office suite, free office software download, RRR Sheets, RRR Tech Limited, Pakistani office software, مفت آفس سافٹ ویئر, ایم ایس آفس کا متبادل, مفت ایکسل, اردو آفس';
+const KEYWORDS = 'MS Office alternative free, free Microsoft Office alternative, free Excel alternative Pakistan, free Word alternative, free PowerPoint alternative, offline office suite, free office software download, RRR Office, RRR Tech Limited, Pakistani office software, مفت آفس سافٹ ویئر, ایم ایس آفس کا متبادل, مفت ایکسل, اردو آفس';
 const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: 'RRR Tech Limited', url: SITE + '/', logo: SITE + '/icons/icon-512.png', email: 'admin@aimarkaz.xyz', sameAs: [REPO] };
 
 function layout({ path: p, title, desc, body, jsonld = [], h1 }) {
@@ -36,7 +36,7 @@ function layout({ path: p, title, desc, body, jsonld = [], h1 }) {
 </head>
 <body>
 <header class="nav"><div class="wrap">
-<a class="brand" href="/"><img src="/icons/icon-64.png" width="36" height="36" alt="RRR Sheets logo"><span>RRR Office 2026<small>by RRR Tech Limited</small></span></a>
+<a class="brand" href="/"><img src="/icons/icon-64.png" width="36" height="36" alt="RRR Office logo"><span>RRR Office 2026<small>by RRR Tech Limited</small></span></a>
 <button class="menu" aria-label="Menu">☰</button>
 <nav aria-label="Main"><a href="/#apps">Apps</a><a href="/#features">Features</a><a href="/#compare">Compare</a><a href="/reference/">Shortcuts & formulas</a><a href="/download/">Download</a><a href="/about/">About</a><a href="/contact/">Contact</a><a class="btn p sm" href="/app.html">Open web app</a></nav>
 </div></header>
@@ -50,7 +50,7 @@ ${body}
 <div><h4>Company</h4><a href="/about/">About</a><a href="/contact/">Contact & feedback</a><a href="mailto:admin@aimarkaz.xyz">admin@aimarkaz.xyz</a></div>
 <div><h4>Legal</h4><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a></div>
 </div>
-<div class="powered"><span>© ${new Date().getFullYear()} RRR Tech Limited. Powered by <b>RRR Tech Limited</b>.</span><span class="small">Microsoft Office, Word, Excel and PowerPoint are trademarks of Microsoft. RRR Sheets is independent and not affiliated with Microsoft.<a href="/licenses/">Licences</a><a href="${REPO}" rel="noopener">Source</a></span></div>
+<div class="powered"><span>© ${new Date().getFullYear()} RRR Tech Limited. Powered by <b>RRR Tech Limited</b>.</span><span class="small">Microsoft Office, Word, Excel and PowerPoint are trademarks of Microsoft. RRR Office is independent and not affiliated with Microsoft.<a href="/licenses/">Licences</a><a href="${REPO}" rel="noopener">Source</a></span></div>
 </div></footer>
 <script src="/site/site.js?v=${JSV}" defer></script>
 </body>
