@@ -22,7 +22,7 @@
     "playwright-core": "^1.65.1",
     "vite": "^6.4.6",
     "vite-plugin-pwa": "^0.21.2",
-    "wrangler": "^4.169.0"
+    "wrangler": "^4.170.1"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
@@ -43,7 +43,7 @@
     "idb-keyval": "^6.3.0",
     "jspdf": "^4.2.1",
     "mammoth": "^1.13.0",
-    "pptxgenjs": "^4.0.1",
+    "pptxgenjs": "4.0.0",
     "sql.js": "^1.17.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   }
