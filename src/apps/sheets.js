@@ -752,8 +752,8 @@ export async function mount(view, params) {
   const fb = fileBar('sheets', {
     getName: () => name, setName: (n) => (name = n),
     serialize: () => JSON.parse(JSON.stringify(book)),
-    deserialize: (d) => { book = { compatibility: 'all', ...d }; cur = 0; hidden.clear(); buildHF(); renderGrid(); select(0, 0); },
-    newDoc: () => { book = { sheets: [newSheet('Sheet1')], charts: [], compatibility: 'all' }; cur = 0; hidden.clear(); buildHF(); renderGrid(); select(0, 0); },
+    deserialize: (d) => { book = { compatibility: 'all', ...d }; compatibility.value = book.compatibility; cur = 0; hidden.clear(); buildHF(); renderGrid(); select(0, 0); },
+    newDoc: () => { book = { sheets: [newSheet('Sheet1')], charts: [], compatibility: 'all' }; compatibility.value = 'all'; cur = 0; hidden.clear(); buildHF(); renderGrid(); select(0, 0); },
     shortcuts: SHORTCUTS,
   });
 
