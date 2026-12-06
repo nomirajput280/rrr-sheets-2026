@@ -1,6 +1,7 @@
 // Generates the static, SEO-friendly website into dist/ (runs after `vite build`)
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 import { DEFAULT_CONTENT as C } from '../worker/content-default.js';
+import { buildHomepage, HOME_FAQ } from './homepage.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist'); const SITE = 'https://rrr-sheets-2026.pages.dev'; const REPO = 'https://github.com/nomirajput280/rrr-sheets-2026';
 const VER = C.manifest.version; const TODAY = new Date().toISOString().slice(0, 10);
@@ -35,12 +36,13 @@ function layout({ path: p, title, desc, body, jsonld = [], h1 }) {
 <script type="application/ld+json">${JSON.stringify(ld.length === 1 ? ld[0] : ld)}</script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
 <header class="nav"><div class="wrap">
-<a class="brand" href="/"><img src="/icons/icon-64.png" width="36" height="36" alt="RRR Office logo"><span>RRR Office 2026<small>by RRR Tech Limited</small></span></a>
-<button class="menu" aria-label="Menu">☰</button>
-<nav aria-label="Main"><a href="/#apps">Apps</a><a href="/#features">Features</a><a href="/app.html#/ai-office">Office AI</a><a href="/#compare">Compare</a><a href="/reference/">Shortcuts & formulas</a><a href="/download/">Download</a><a href="/about/">About</a><a href="/contact/">Contact</a><a class="btn p sm" href="/app.html">Open web app</a></nav>
+<a class="brand" href="/"><img src="/icons/icon-64.png" width="36" height="36" alt=""><span>RRR Office 2026<small>by RRR Tech Limited</small></span></a>
+<button class="menu" type="button" aria-label="Menu" aria-controls="main-nav" aria-expanded="false">☰</button>
+<nav id="main-nav" aria-label="Main"><a href="/#apps">Apps</a><a href="/#features">Features</a><a href="/app.html#/ai-office">Office AI</a><a href="/#compare">Compatibility</a><a href="/reference/">Shortcuts & formulas</a><a href="/download/">Download</a><a class="btn p sm" href="/app.html">Open web app</a></nav>
 </div></header>
-<main>
+<main id="main-content" tabindex="-1">
 ${body}
 </main>
 <footer><div class="wrap">
@@ -63,95 +65,18 @@ const shot = (n, alt) => `<div class="shot reveal"><img src="/shots/${n}.webp" a
 const SOFTWARE = { '@type': 'SoftwareApplication', name: 'RRR Office 2026', applicationCategory: 'BusinessApplication', applicationSubCategory: 'Office suite', operatingSystem: 'Windows 10, Windows 11, Linux, Android, macOS, iOS, Web', softwareVersion: VER, datePublished: '2026-11-29', downloadUrl: SITE + '/download/', installUrl: SITE + '/download/', url: SITE + '/', image: SITE + '/og-image.png', screenshot: [SITE + '/shots/sheets.webp', SITE + '/shots/docs.webp', SITE + '/shots/slides.webp'], description: 'Free offline office suite: word processor, spreadsheet with 400+ Excel-compatible formulas, presentations, desktop publishing, database, code editor, data comparison and AI hub.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@id': SITE + '/#org' }, license: 'https://www.gnu.org/licenses/gpl-3.0.html', inLanguage: ['en', 'ur'], featureList: C.features.map((f) => f.title).join(', ') };
 
 // ---------- HOME ----------
-const faqLD = { '@type': 'FAQPage', mainEntity: C.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
-const routes = ['docs', 'sheets', 'slides', 'publisher', 'base', 'developer', 'compare', 'ai'];
-const apps = [
-  ...C.features.map((feature, index) => ({ ...feature, id: routes[index] })),
-  { id: 'notes', icon: '📓', title: 'RRR OneNote', text: 'Organise personal notes in notebooks.' },
-  { id: 'outlook', icon: '✉️', title: 'RRR Outlook', text: 'Manage local contacts, calendar entries and email drafts.' },
-  { id: 'ai-office', icon: '✦', title: 'RRR Office AI', text: 'Ask questions about supported files, draft office content and convert files locally.' },
-];
-const home = `
-<section class="hero"><div class="wrap">
-<div>
-<span class="eyebrow">✨ New: version <span data-ver>${VER}</span> · 100% free</span>
-<h1>Create, analyse and present with <span class="grad">RRR Office</span>.</h1>
-<p class="lead">RRR Office 2026 gives you Word, Excel, PowerPoint, Publisher, Access, Developer, Data Compare, OneNote, Outlook and Office AI in one workspace. Edit Word, Excel and PowerPoint files on your device.</p>
-<div class="cta"><a id="rec-dl" class="btn p" href="/download/"><span>Download free</span> ↓</a><a class="btn g" href="/app.html">Open in browser →</a></div>
-<div class="trust"><span>No account</span><span>No ads</span><span>Works offline</span><span>Windows · Linux · Android · iPhone · Web</span></div>
-<p hidden style="margin-top:14px;color:#c6d1ee">⬇ <b data-dlcount>0</b> downloads so far</p>
-</div>
-<div style="position:relative"><div class="mock"><div class="bar"><i></i><i></i><i></i></div><img src="/shots/sheets.webp" alt="RRR Sheets spreadsheet with formulas and charts" width="1400" height="860" fetchpriority="high"></div>
-<div class="float" style="left:-18px;bottom:40px">📊 <b>400+</b> Excel formulas</div><div class="float" style="right:-10px;top:30px;animation-delay:1.5s">🔒 Files stay <b>on your device</b></div></div>
-</div></section>
-
-<section class="band" style="padding:34px 0"><div class="wrap stats">
-<div class="reveal"><b>${apps.length}</b><span>apps in one suite</span></div><div class="reveal"><b>400+</b><span>spreadsheet formulas</span></div><div class="reveal"><b>Rs 0</b><span>free, forever</span></div><div class="reveal"><b>100%</b><span>offline capable</span></div>
-</div></section>
-
-<section id="apps"><div class="wrap">
-<div class="sec-h reveal"><span class="k">Office apps</span><h2>Choose an app and get to work</h2><p>From school assignments to business accounts, RRR Office 2026 has the tool you need, with familiar menus and the keyboard shortcuts you already know.</p></div>
-<div class="apps" id="features-grid">${apps.map((f) => `<article class="card reveal"><div class="ic" aria-hidden="true">${f.icon}</div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><a href="/app.html#/${f.id}">Open ${esc(f.title)} →</a></article>`).join('')}</div>
-</div></section>
-
-<section id="features" class="band"><div class="wrap" style="display:grid;gap:90px">
-<div class="split"><div class="reveal"><span class="k" style="color:var(--acc);font-weight:700">RRR SHEETS</span><h3>Spreadsheets with real power</h3><p>A professional formula engine with more than 400 Excel-compatible functions, including modern ones like XLOOKUP, FILTER, SORT, UNIQUE, SEQUENCE, TEXTJOIN and LET.</p><ul class="ticks"><li>Pivot tables, charts and conditional formatting</li><li>Data validation dropdowns, freeze panes, merged cells, comments</li><li>Fill handle with smart series (Jan, Feb, Mar…)</li><li>Opens and saves .xlsx, .xls, .ods and .csv</li></ul></div>${shot('sheets', 'RRR Sheets: formulas, pivot table and conditional formatting')}</div>
-<div class="split rev"><div class="reveal"><span class="k" style="color:var(--acc);font-weight:700">RRR DOCS</span><h3>Write beautifully, in English and Urdu</h3><p>A clean word processor with styles, tables, images, headers and footers, page numbers, table of contents and comments. Right-to-left support for Urdu is built in.</p><ul class="ticks"><li>Opens and saves Microsoft Word .docx</li><li>One-click PDF export</li><li>Live word count and spell check</li></ul></div>${shot('docs', 'RRR Docs word processor')}</div>
-<div class="split"><div class="reveal"><span class="k" style="color:var(--acc);font-weight:700">RRR SLIDES</span><h3>Presentations that impress</h3><p>Themes, layouts, transitions, speaker notes and a slide sorter, with a full-screen presenter mode. Save as PowerPoint .pptx or PDF.</p><ul class="ticks"><li>Drag, resize and style text, shapes and images</li><li>F5 to present, just like PowerPoint</li></ul></div>${shot('slides', 'RRR Slides presentation editor')}</div>
-<div class="split rev"><div class="reveal"><span class="k" style="color:var(--acc);font-weight:700">PRIVATE BY DESIGN</span><h3>Your files never leave your device</h3><p>RRR Office runs on your own computer or phone. There is no account to create and your documents are not uploaded to our servers. That also means it keeps working when the internet doesn't.</p><ul class="ticks"><li>Works fully offline after install</li><li>No tracking of your documents</li><li>Open-source code anyone can check</li></ul></div>${shot('portal', 'RRR Sheets home screen with all apps')}</div>
-</div></section>
-
-<section id="compare"><div class="wrap">
-<div class="sec-h reveal"><span class="k">Honest comparison</span><h2>RRR Office 2026 vs Microsoft 365</h2><p>Microsoft 365 is a great product with many years of advanced features. RRR Sheets is the free choice for everyday work, especially if you value offline use and privacy.</p></div>
-<div class="reveal" style="overflow-x:auto"><table class="cmp"><thead><tr><th>Feature</th><th>RRR Office 2026</th><th>Microsoft 365</th></tr></thead><tbody>
-<tr><td>Price</td><td class="y">Free</td><td>Paid subscription (free web version with limits)</td></tr>
-<tr><td>Account required</td><td class="y">No</td><td>Yes, Microsoft account</td></tr>
-<tr><td>Works offline</td><td class="y">Yes, all apps</td><td>Yes, desktop apps</td></tr>
-<tr><td>Word / Excel / PowerPoint files</td><td class="y">Opens & saves .docx, .xlsx, .pptx*</td><td>Native formats</td></tr>
-<tr><td>Spreadsheet formulas</td><td class="y">400+ incl. XLOOKUP, FILTER, LET</td><td>500+</td></tr>
-<tr><td>Pivot tables, charts, conditional formatting</td><td class="y">Yes</td><td>Yes, more advanced</td></tr>
-<tr><td>Desktop publishing, database, code editor</td><td class="y">Included</td><td>Publisher & Access on Windows, higher plans</td></tr>
-<tr><td>Urdu right-to-left editing</td><td class="y">Yes</td><td>Yes</td></tr>
-<tr><td>Real-time co-authoring & cloud storage</td><td class="n">Not yet</td><td>Yes (OneDrive)</td></tr>
-<tr><td>Source code</td><td class="y">Open (GPL-3.0)</td><td>Closed</td></tr>
-</tbody></table><p style="color:var(--muted);font-size:13.5px;margin-top:10px">* Common formatting is preserved; very complex layouts, macros and some advanced features may not convert exactly. Microsoft 365 information is general and may change.</p></div>
-</div></section>
-
-<section class="band" id="download"><div class="wrap">
-<div class="sec-h reveal"><span class="k">Download</span><h2>Get RRR Office 2026 on every device</h2><p>Version <span data-ver>${VER}</span>. Free, with no account and no ads.</p></div>
-<div class="dl">
-<div class="card reveal" data-plat="windows"><div class="ic">🪟</div><h3>Windows</h3><p data-label="windows">${esc(C.manifest.windows.label)}</p><span class="meta">Installer · <span data-size="windows">${esc(C.manifest.windows.size)}</span></span>${dlBtn('windows', '⬇ Download for Windows', 'btn p', 'home')}</div>
-<div class="card reveal" data-plat="android"><div class="ic">🤖</div><h3>Android</h3><p data-label="android">${esc(C.manifest.android.label)}</p><a class="btn p" href="/download/">Install on Android →</a></div>
-<div class="card reveal" data-plat="linux"><div class="ic">🐧</div><h3>Linux</h3><p data-label="linux">${esc(C.manifest.linux.label)}</p><span class="meta">AppImage · <span data-size="linux">${esc(C.manifest.linux.size)}</span></span>${dlBtn('linux', '⬇ Download AppImage', 'btn p', 'home')}</div>
-</div>
-<p style="text-align:center;margin-top:22px"><a href="/download/">macOS, iPhone, iPad and Chromebook → install the web app</a></p>
-</div></section>
-
-<section id="faq"><div class="wrap">
-<div class="sec-h reveal"><span class="k">FAQ</span><h2>Questions, answered</h2></div>
-<div class="faq" id="faq-list">${C.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
-</div></section>
-
-<section style="padding-top:0"><div class="wrap">
-<div class="sec-h reveal"><span class="k">Your voice</span><h2>Tell us what you think</h2><p>RRR Sheets is new, and we are building it with our users. Share a review, report a problem or ask for a feature. Every message is read by the RRR Tech team.</p></div>
-<p style="text-align:center"><a class="btn o" href="/contact/">💬 Share your feedback</a></p>
-</div></section>
-
-<section style="padding-top:20px"><div class="wrap">
-<div class="card reveal urdu" style="text-align:right"><h2 style="margin-top:0">آر آر آر شیٹس 2026: مفت آفس سافٹ ویئر</h2><p>آر آر آر شیٹس 2026 پاکستان کی کمپنی آر آر آر ٹیک لمیٹڈ کا بنایا ہوا مکمل طور پر مفت آفس سوٹ ہے، جو ایم ایس آفس کا بہترین متبادل ہے۔ اس میں ورڈ کی طرح ڈاکس، ایکسل کی طرح شیٹس، پاورپوائنٹ کی طرح سلائیڈز، پبلشر، ڈیٹا بیس، ڈیویلپر اور اے آئی ہب شامل ہیں۔ یہ انٹرنیٹ کے بغیر بھی چلتا ہے اور آپ کی فائلیں آپ کے اپنے کمپیوٹر یا موبائل میں محفوظ رہتی ہیں۔ ونڈوز، اینڈرائیڈ، لینکس اور ویب پر ابھی مفت ڈاؤن لوڈ کریں۔</p></div>
-</div></section>
-
-<section style="padding-top:20px"><div class="wrap"><div class="ctaband reveal"><h2>Ready to switch? It's free.</h2><p>Download RRR Office 2026 or start in your browser in seconds.</p><div class="cta"><a class="btn p" href="/download/">Download free</a><a class="btn g" href="/app.html">Open web app</a><a class="btn g" href="/app.html" data-install hidden>Install app</a></div></div></div></section>`;
-page('index.html', layout({ path: '/', title: 'RRR Office 2026: Free MS Office Alternative, Works Offline | RRR Tech Limited', desc: 'Free offline office suite: Docs (Word), Sheets (Excel, 400+ formulas), Slides (PowerPoint), Publisher, Database and AI Hub. Opens .docx, .xlsx, .pptx. For Windows, Android, Linux and web. No account needed.', body: home, jsonld: [SOFTWARE, faqLD, { '@type': 'WebSite', name: 'RRR Office 2026', url: SITE + '/', publisher: { '@id': SITE + '/#org' }, inLanguage: ['en', 'ur'] }] }));
+const faqLD = { '@type': 'FAQPage', mainEntity: HOME_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+const home = buildHomepage({ version: VER, esc, shot });
+page('index.html', layout({ path: '/', title: 'RRR Office 2026: Free MS Office Alternative, Works Offline | RRR Tech Limited', desc: 'Free office suite for documents, spreadsheets, presentations, publishing and data tools. Download for Windows and Linux or use the web app. No account required.', body: home, jsonld: [SOFTWARE, faqLD, { '@type': 'WebSite', name: 'RRR Office 2026', url: SITE + '/', publisher: { '@id': SITE + '/#org' }, inLanguage: ['en', 'ur'] }] }));
 
 // ---------- DOWNLOAD ----------
-const steps = { windows: ['Download the installer.', 'Verify the SHA-256 checksum against the official GitHub release before opening the installer.', 'Follow the installer, then open RRR Office or an individual app from the RRR Tech Limited folder in Start.'], android: ['Open the web app in Chrome on your Android device.', 'Open Chrome’s menu and tap Install app or Add to Home screen.', 'Open RRR Office from your home screen.'], linux: ['Download the AppImage.', 'Make it executable: chmod +x RRR-Sheets-2026*.AppImage', 'Double-click it or run it from a terminal.'], mac: ['Open the web app in Safari or Chrome.', 'Safari: File → Add to Dock. Chrome/Edge: click the install icon in the address bar.', 'It opens like a normal app and works offline. A native .dmg is coming.'], ios: ['Open the web app in Safari.', 'Tap Share → Add to Home Screen.', 'Open RRR Sheets from your home screen. It works offline.'] };
+const steps = { windows: ['Download the installer.', 'Verify the SHA-256 checksum against the official GitHub release before opening the installer.', 'Follow the installer, then open RRR Office or an individual app from the RRR Tech Limited folder in Start.'], android: ['Open the web app in Chrome on your Android device.', 'Open Chrome’s menu and tap Install app or Add to Home screen.', 'Open RRR Office from your home screen.'], linux: ['Download the AppImage.', 'Make it executable: chmod +x RRR-Office-2026-linux-x86_64.AppImage', 'Double-click it or run it from a terminal.'], mac: ['Open the web app in Safari or Chrome.', 'Safari: File → Add to Dock. Chrome/Edge: click the install icon in the address bar.', 'Install as a web app when your browser offers the option. This is not a native macOS package.'], ios: ['Open the web app in Safari.', 'Tap Share → Add to Home Screen.', 'Open RRR Office from your home screen. Let it finish loading before working offline.'] };
 const dlCard = (p, icon, title, btnLabel, kind) => `<div class="card reveal" data-plat="${p}"><div class="ic">${icon}</div><h3>${title}</h3><p data-label="${p}">${esc(C.manifest[p].label)}</p>${C.manifest[p].size ? `<span class="meta">${kind} · <span data-size="${p}">${esc(C.manifest[p].size)}</span></span>` : ''}<ol style="color:var(--muted);font-size:14.5px;padding-left:18px">${steps[p].map((s) => `<li>${esc(s)}</li>`).join('')}</ol>${dlBtn(p, btnLabel, 'btn p', 'download')}</div>`;
 page('download/index.html', layout({ path: '/download/', title: 'Download RRR Office 2026 Free for Windows, Android, Linux, Mac & iPhone', desc: 'Download RRR Office 2026, the free offline MS Office alternative. Windows installer, Linux AppImage and an installable web app for Android, Mac, iPhone, iPad and Chromebook.', jsonld: [SOFTWARE], body: `
 <div class="page-h"><div class="wrap"><h1>Download RRR Office 2026</h1><p>Free for everyone. Version <span data-ver>${VER}</span>. Editors work offline once installed. Office AI cloud requests require internet.</p></div></div>
 <section><div class="wrap">
 <div class="dl">${dlCard('windows', '🪟', 'Windows 10 / 11', '⬇ Download for Windows', 'Installer')}${dlCard('android', '🤖', 'Android', 'Open web app →', '')}${dlCard('linux', '🐧', 'Linux', '⬇ Download AppImage', 'AppImage')}${dlCard('mac', '🍎', 'macOS', 'Open web app →', '')}${dlCard('ios', '📱', 'iPhone & iPad', 'Open web app →', '')}
-<div class="card reveal"><div class="ic">🌐</div><h3>Any browser</h3><p>Use RRR Sheets right now in Chrome, Edge, Firefox or Safari, with nothing to install. Install it as an app for offline use.</p><a class="btn o" href="/app.html" style="justify-content:center;margin-top:auto">Open web app →</a><a class="btn p" href="/app.html" data-install hidden style="justify-content:center">Install web app</a></div>
+<div class="card reveal"><div class="ic">🌐</div><h3>Any browser</h3><p>Use RRR Office in a browser with nothing to install. Supported browsers can add the web app to your home screen or desktop.</p><a class="btn o" href="/app.html" style="justify-content:center;margin-top:auto">Open web app →</a><a class="btn p" href="/app.html" data-install hidden style="justify-content:center">Install web app</a></div>
 </div>
 <div class="note" style="margin-top:28px">🔐 <b>Safe downloads.</b> Installers are built automatically from the public source code on GitHub, and SHA-256 checksums are published with every <a href="${REPO}/releases" rel="noopener">release</a>. Windows may show a SmartScreen notice because the installer is not code-signed yet.</div>
 </div></section>` }));
@@ -166,20 +91,20 @@ page('about/index.html', layout({ path: '/about/', title: 'About RRR Office 2026
 <div class="apps">
 <article class="card reveal"><div class="ic">💸</div><h3>Free, forever</h3><p>No subscription, no trial and no adverts. Every core feature is free.</p></article>
 <article class="card reveal"><div class="ic">📴</div><h3>Works offline</h3><p>Install it once and keep working when the internet or electricity comes and goes.</p></article>
-<article class="card reveal"><div class="ic">🔒</div><h3>Private</h3><p>Your files stay on your device. We never see or upload your documents.</p></article>
+<article class="card reveal"><div class="ic">🔒</div><h3>Private</h3><p>Ordinary editing and local conversion stay on your device. Optional cloud AI sends your prompt and selected file excerpts when you use it.</p></article>
 <article class="card reveal"><div class="ic">⌨️</div><h3>Familiar</h3><p>Menus and keyboard shortcuts work the way you know from Microsoft Office: Ctrl+S, Ctrl+B, F2, F5 and more.</p></article>
 <article class="card reveal"><div class="ic">📂</div><h3>Compatible</h3><p>Open and save Word, Excel and PowerPoint files, plus CSV, ODS, PDF and SQLite.</p></article>
 <article class="card reveal"><div class="ic">🇵🇰</div><h3>Made in Pakistan</h3><p>Designed with Urdu right-to-left support and local needs like PKR currency formats.</p></article>
 <article class="card reveal"><div class="ic">🔑</div><h3>Your own product key</h3><p>Each installation activates itself automatically with a unique Free Edition key.</p></article>
 <article class="card reveal"><div class="ic">🧩</div><h3>Open source</h3><p>Built on trusted open-source technology. Anyone can review the code.</p></article>
 </div></div></section>
-<section><div class="wrap"><div class="prose reveal"><h2>About RRR Tech Limited</h2><p>RRR Tech Limited is a Pakistani technology company building useful, accessible software and AI tools. RRR Office 2026 is our flagship productivity product.</p><h2>Our promise</h2><ul><li>RRR Office 2026 will stay free for personal, educational and business use.</li><li>We will never sell your data. We don't collect your documents.</li><li>We listen. Every feedback message is read by our team. <a href="/contact/">Send yours</a>.</li></ul><p style="color:var(--muted);font-size:14px">Microsoft, Word, Excel, PowerPoint, Publisher and Access are trademarks of Microsoft Corporation. RRR Office 2026 is an independent product and is not affiliated with, endorsed by or sponsored by Microsoft. AI service names belong to their owners.</p></div></div></section>` }));
+<section><div class="wrap"><div class="prose reveal"><h2>About RRR Tech Limited</h2><p>RRR Tech Limited is a Pakistani technology company building useful, accessible software and AI tools. RRR Office 2026 is our flagship productivity product.</p><h2>Our promise</h2><ul><li>RRR Office 2026 will stay free for personal, educational and business use.</li><li>We do not sell your data. Normal editing does not upload your documents.</li><li>We listen. Every feedback message is read by our team. <a href="/contact/">Send yours</a>.</li></ul><p style="color:var(--muted);font-size:14px">Microsoft, Word, Excel, PowerPoint, Publisher and Access are trademarks of Microsoft Corporation. RRR Office 2026 is an independent product and is not affiliated with, endorsed by or sponsored by Microsoft. AI service names belong to their owners.</p></div></div></section>` }));
 
 // ---------- PRIVACY ----------
 const prose = (p, title, desc, h1, sub, inner) => page(p.slice(1) + 'index.html', layout({ path: p, title, desc, body: `<div class="page-h"><div class="wrap"><h1>${h1}</h1><p>${sub}</p></div></div><section><div class="wrap"><div class="prose">${inner}</div></div></section>` }));
 prose('/privacy/', 'Privacy Policy | RRR Office 2026', 'How RRR Office 2026 and RRR Tech Limited handle data: your documents stay on your device; downloads are counted anonymously.', 'Privacy Policy', `Last updated: ${TODAY}`, `
-<h2>The short version</h2><p>Your documents stay on your device. We do not have accounts, we do not upload your files, and we do not sell data. We count downloads anonymously so we know which platforms people use.</p>
-<h2>1. Your documents</h2><p>Files you create or open in RRR Office 2026 (documents, spreadsheets, presentations, databases and others) are stored locally on your device: in your browser's storage for the web app, or in the app's storage on desktop and mobile. They are not sent to RRR Tech Limited.</p>
+<h2>The short version</h2><p>Normal editing and local file conversion stay on your device. If you explicitly choose cloud Office AI, your prompt and relevant excerpts are sent to the AI service. We do not sell data. We count downloads anonymously so we know which platforms people use.</p>
+<h2>1. Your documents</h2><p>Files you create or open in RRR Office 2026 (documents, spreadsheets, presentations, databases and others) are stored locally on your device: in your browser's storage for the web app, or in the app's storage on desktop and mobile. Regular editing does not send these files to RRR Tech Limited. If you choose cloud Office AI, the request sends your prompt and excerpts from the files you attach.</p>
 <h2>2. Download statistics</h2><p>When you click a download button, our server records: the platform you chose (for example Windows or Android), the date and time, your general device type, operating system and browser (derived from your browser's user-agent), and your country (provided by our hosting provider, Cloudflare). We do <b>not</b> store your IP address, name or any identifier that could identify you. A temporary, salted hash of your IP address is used only to prevent abuse and changes every day.</p>
 <h2>3. Feedback</h2><p>If you send feedback, we store your message, your rating, the app and platform you mention, the app version, your country, and your email address only if you choose to give it. We use it to improve RRR Office and, if you gave an email, to reply to you. You can ask us to delete your feedback at any time.</p>
 <h2>4. Anonymous usage statistics (optional, off by default)</h2><p>In the app under Account you can turn on “Share anonymous usage statistics”. If you do, the app sends once a day: a random installation ID, the edition (Free/Pro), platform, app version and your country. Your product key, files and personal information are never sent. You can turn it off at any time.</p>

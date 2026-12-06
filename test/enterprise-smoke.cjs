@@ -37,12 +37,15 @@ const path = require('node:path');
   assert.throws(() => parseBackup('{"format":"wrong"}'), /supported RRR Office backup/i);
 
   const main = read('src/main.js');
-  for (const id of ['notes','outlook','settings']) assert.match(main, new RegExp("id: '" + id + "'"));
+  for (const id of ['notes','outlook','settings','clean','converter']) assert.match(main, new RegExp("id: '" + id + "'"));
   const pwa = read('vite.config.js');
   assert.match(pwa, /app\.html#\/notes/);
   assert.match(pwa, /app\.html#\/outlook/);
   const electron = read('electron/main.cjs');
-  assert.match(electron, /notes: 'RRR OneNote'/);
+  assert.match(electron, /'notes': \{ name: 'RRR OneNote', route: 'notes' \}/);
+  require('node:child_process').execFileSync(process.execPath, ['--test', 'electron/launchers.test.cjs', 'test/unit/clean-data.test.js'], {
+    cwd: require('node:path').join(__dirname, '..'), stdio: 'inherit',
+  });
   assert.match(electron, /mailto:/i);
   const sheets = read('src/apps/sheets.js');
   assert.match(sheets, /Excel 2016 mode/);

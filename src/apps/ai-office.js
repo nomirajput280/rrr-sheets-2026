@@ -205,23 +205,6 @@ export async function mount(view) {
   send.onclick = askAI;
   prompt.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) askAI(); });
 
-  const converterInput = h('input', { type: 'file', accept: '.txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.docx,.xlsx,.xls,.xlsm,.ods', style: 'max-width:100%' });
-  const outputFormat = h('select', {}, ...['txt','md','html','json','csv','tsv','xlsx','ods','docx','pdf'].map(x => h('option', { value: x }, x.toUpperCase())));
-  const convertBtn = h('button', { type: 'button', class: 'primary' }, 'Convert and download');
-  const conversionStatus = h('p', { class: 'muted' }, 'Conversion runs locally. Complex layouts, charts, comments, macros and embedded objects may not survive format changes.');
-  convertBtn.onclick = async () => {
-    const file = converterInput.files?.[0];
-    if (!file) return toast('Choose a source file first.');
-    if (file.size > 25 * 1024 * 1024) return toast('File exceeds the 25 MB local conversion limit.');
-    try {
-      conversionStatus.textContent = 'Reading source file…';
-      const parsed = await extract(file);
-      const result = await makeOutput(parsed.text, file.name, outputFormat.value, parsed.workbook);
-      download(result.name, result.blob);
-      conversionStatus.textContent = 'Created ' + result.name + '. Review the output; some formatting or advanced features may be lost.';
-    } catch (e) { conversionStatus.textContent = 'Conversion failed: ' + e.message; }
-  };
-
   const header = h('section', { class: 'card', style: 'padding:20px;display:flex;flex-direction:column;gap:8px' },
     h('div', { class: 'office-eyebrow' }, 'RRR TECH LIMITED · INTELLIGENT PRODUCTIVITY'),
     h('h1', { style: 'margin:0' }, 'RRR AI Office'),
@@ -235,11 +218,43 @@ export async function mount(view) {
     chat, h('div', { class: 'row', style: 'flex-wrap:wrap' }, ...TASKS.map(([label, text]) =>
       h('button', { type: 'button', onclick: () => { prompt.value = text + '\n\n' + prompt.value; prompt.focus(); } }, label))),
     prompt, h('div', { class: 'row', style: 'justify-content:flex-end' }, send));
+  root.append(header, filesCard, chatCard, makeConverter(), filePicker);
+  view.append(root);
+  return () => { activeRequest?.abort(); };
+}
+
+function makeConverter() {
+  const converterInput = h('input', { type: 'file', 'aria-label': 'Source file', accept: '.txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.docx,.xlsx,.xls,.xlsm,.ods', style: 'max-width:100%' });
+  const outputFormat = h('select', { 'aria-label': 'Output format' }, ...['txt','md','html','json','csv','tsv','xlsx','ods','docx','pdf'].map(x => h('option', { value: x }, x.toUpperCase())));
+  const convertBtn = h('button', { type: 'button', class: 'primary' }, 'Convert and download');
+  const conversionStatus = h('p', { class: 'muted', role: 'status' }, 'Conversion runs locally. Complex layouts, charts, comments, macros and embedded objects may not survive format changes.');
+  convertBtn.onclick = async () => {
+    const file = converterInput.files?.[0];
+    if (!file) return toast('Choose a source file first.');
+    if (file.size > 25 * 1024 * 1024) return toast('File exceeds the 25 MB local conversion limit.');
+    convertBtn.disabled = true;
+    try {
+      conversionStatus.textContent = 'Reading source file…';
+      const parsed = await extract(file);
+      const result = await makeOutput(parsed.text, file.name, outputFormat.value, parsed.workbook);
+      download(result.name, result.blob);
+      conversionStatus.textContent = 'Created ' + result.name + '. Review the output; some formatting or advanced features may be lost.';
+    } catch (e) { conversionStatus.textContent = 'Conversion failed: ' + e.message; }
+    finally { convertBtn.disabled = false; }
+  };
+
   const converter = h('section', { class: 'card ai-office-converter', style: 'padding:16px;display:flex;flex-direction:column;gap:10px' },
     h('h2', { style: 'margin:0' }, 'File converter'),
     h('p', { class: 'muted', style: 'margin:0' }, 'Convert supported text, office and spreadsheet files locally. This is not a universal binary converter; format support and fidelity depend on the source and destination.'),
     h('div', { class: 'row', style: 'flex-wrap:wrap' }, converterInput, outputFormat, convertBtn), conversionStatus);
-  root.append(header, filesCard, chatCard, converter, filePicker);
-  view.append(root);
-  return () => { activeRequest?.abort(); };
+  return converter;
+}
+
+export function mountConverter(view) {
+  view.append(h('div', { class: 'workspace-tool-flow' },
+    h('header', { class: 'workspace-tool-intro' },
+      h('span', { class: 'office-eyebrow' }, 'RRR OFFICE · FILE TOOLS'),
+      h('h1', {}, 'Convert a file'),
+      h('p', {}, 'Choose a source and output format. Conversion runs on this device, without an account or an AI request.')),
+    makeConverter()));
 }
