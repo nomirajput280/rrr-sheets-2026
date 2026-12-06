@@ -1,7 +1,7 @@
 // Generates the static, SEO-friendly website into dist/ (runs after `vite build`)
-import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 import { DEFAULT_CONTENT as C } from '../worker/content-default.js';
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist'); const SITE = 'https://rrr-sheets-2026.pages.dev'; const REPO = 'https://github.com/nomirajput280/rrr-sheets-2026';
 const VER = C.manifest.version; const TODAY = new Date().toISOString().slice(0, 10);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
