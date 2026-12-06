@@ -76,7 +76,7 @@ jobs:
           Start-Process -FilePath $installer.FullName -ArgumentList @("/S", "/D=$installDir") -Wait
           $app = Join-Path $installDir "RRR Office 2026.exe"
           $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\RRR Tech Limited"
-          $shortcuts = @("RRR Office 2026","RRR Word","RRR Excel","RRR PowerPoint","RRR Publisher","RRR Access","RRR Developer","RRR Data Compare","RRR AI Hub","RRR OneNote","RRR Outlook","Workspace & Backup")
+          $shortcuts = @("RRR Office 2026","RRR Word","RRR Excel","RRR PowerPoint","RRR Publisher","RRR Access","RRR Developer","RRR Data Compare","RRR AI Hub","RRR AI Office","RRR OneNote","RRR Outlook","Workspace & Backup")
           foreach ($name in $shortcuts) {
             if (-not (Test-Path (Join-Path $startMenu ($name + ".lnk")))) { throw "Missing Start Menu shortcut: $name" }
           }

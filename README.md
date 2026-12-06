@@ -1,6 +1,6 @@
 # RRR Office 2026 · Powered by RRR Tech Limited
 
-Free, offline-first office suite: **Word, Excel, PowerPoint, Publisher, Access, Developer, Data Compare, OneNote, Outlook and AI Hub**.
+Free, offline-first office suite: **Word, Excel, PowerPoint, Publisher, Access, Developer, Data Compare, OneNote, Outlook, AI Hub and AI Office**.
 Live web app: https://rrr-sheets-2026.pages.dev
 
 Reference library: https://rrr-sheets-2026.pages.dev/reference/ (keyboard shortcuts + formula catalogue; copy and CSV/JSON export).
@@ -19,7 +19,7 @@ Windows compatibility details: [docs/WINDOWS-COMPATIBILITY.md](docs/WINDOWS-COMP
 Binary assets (icons, images) are stored base64-encoded in `tools/assets/`; run `node tools/restore-assets.cjs` after cloning.
 
 ## Windows app launchers
-The Windows installer defines separate Start Menu shortcuts for RRR Word, RRR Excel, RRR PowerPoint, RRR Publisher, RRR Access, RRR Developer, Data Compare, AI Hub, OneNote, Outlook and Workspace & Backup. Each shortcut opens its module in a separate Electron window using `--app=<module-id>`. OneNote is a local notebook. Outlook currently provides a local calendar, tasks, contacts and mailto composition; mailbox synchronization is not implemented. Workspace & Backup exports and restores local app files. These are separate launch entries/windows within one installed desktop package, not separate independently maintained native codebases.
+The Windows installer defines separate Start Menu shortcuts for RRR Word, RRR Excel, RRR PowerPoint, RRR Publisher, RRR Access, RRR Developer, Data Compare, AI Hub, AI Office, OneNote, Outlook and Workspace & Backup. Each shortcut opens its module in a separate Electron window using `--app=<module-id>`. OneNote is a local notebook. Outlook currently provides a local calendar, tasks, contacts and mailto composition; mailbox synchronization is not implemented. Workspace & Backup exports and restores local app files. RRR AI Office adds multi-file conversations, Office-aware Gemini Q&A and local conversion for supported text/document/spreadsheet formats. It currently extracts TXT, Markdown, CSV/TSV, JSON, XML, HTML, DOCX, XLSX, XLS, XLSM and ODS; exports TXT, Markdown, HTML, JSON, CSV, XLSX, DOCX and PDF. This first implementation is not a universal any-format converter; PDF import/OCR, full layout-preservation and high-fidelity ODF/PPTX conversion are planned. AI requests require the user's own Gemini API key and internet connection; the key is held in tab session storage and is sent directly to Google. These are separate launch entries/windows within one installed desktop package, not separate independently maintained native codebases.
 
 ## Develop
 ```bash
