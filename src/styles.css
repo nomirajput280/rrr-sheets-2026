@@ -348,3 +348,5 @@ textarea.notes{height:86px;flex:0 0 86px;margin:0;border:0;border-top:1px solid 
  .outlook-shell{grid-template-columns:1fr;padding:8px}.outlook-nav{display:flex;flex-direction:row;overflow:auto}.outlook-tab{white-space:nowrap}.outlook-content{padding:12px}
  .outlook-event{align-items:flex-start;flex-direction:column}.outlook-event .row{width:100%;flex-wrap:wrap}
 }
+
+.compat-warning{color:#b45309;font-weight:700}
