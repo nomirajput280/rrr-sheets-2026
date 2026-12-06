@@ -15,6 +15,7 @@ export const APPS = [
   { id: 'developer', icon: '</>', color: '#334155', load: () => import('./apps/developer.js') },
   { id: 'compare', icon: '⇄', color: '#ca8a04', load: () => import('./apps/compare.js') },
   { id: 'ai', icon: 'AI', color: '#db2777', load: () => import('./apps/aihub.js') },
+  { id: 'ai-office', icon: 'AO', color: '#6d28d9', load: () => import('./apps/ai-office.js') },
   { id: 'notes', icon: 'N', color: '#0f766e', load: () => import('./apps/notes.js') },
   { id: 'outlook', icon: 'O', color: '#2563eb', load: () => import('./apps/outlook.js') },
   { id: 'settings', icon: '⚙', color: '#475569', load: () => import('./apps/settings.js') },
