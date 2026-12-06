@@ -16,7 +16,7 @@ const results = []; const ok = (name, cond, extra = '') => { results.push(`${con
 
   // Portal
   await pg.goto(APP); await pg.waitForSelector('.launch');
-  ok('portal: 8 app launchers', (await pg.locator('.launch').count()) === 8); await shot('01-portal');
+  ok('portal: all app launchers', (await pg.locator('.launch').count()) >= 12); await shot('01-portal');
 
   // DOCS
   await pg.goto(APP + '#/docs'); await pg.waitForSelector('.paper');
