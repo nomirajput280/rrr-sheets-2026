@@ -25,8 +25,10 @@ jobs:
           cache: npm
       - name: Restore binary assets
         run: node tools/restore-assets.cjs
-      - name: Install web dependencies
-        run: npm ci
+      - name: Synchronize and install web dependencies
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm ci
       - name: Report dependency audit findings
         shell: bash
         run: |
