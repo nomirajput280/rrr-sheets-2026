@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">RRR Sheets 2026</string>
-    <string name="title_activity_main">RRR Sheets 2026</string>
+    <string name="app_name">RRR Office 2026</string>
+    <string name="title_activity_main">RRR Office 2026</string>
     <string name="package_name">com.rrrtech.sheets2026</string>
     <string name="custom_url_scheme">com.rrrtech.sheets2026</string>
 </resources>

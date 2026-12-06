@@ -209,7 +209,10 @@ export async function mount(view, params) {
   const status = h('div', { class: 'statusbar' }, h('span', { id: 'wc' }, ''), h('span', {}, 'RRR Word · offline'));
   const countWords = () => { const t = paper.innerText.trim(); const n = updatePages(); status.firstChild.textContent = `Page count: ${n} · ${t ? t.split(/\s+/).length : 0} words · ${t.length} characters${track ? ' · Track changes ON' : ''}`; };
   const updateState = () => { for (const [cmd, b] of Object.entries(stateBtns)) { try { b.classList.toggle('on', document.queryCommandState(cmd)); } catch {} } };
-  paper.addEventListener('input', () => { countWords(); });
+  let editTimer = null;
+  const scheduleAutoSave = () => { clearTimeout(editTimer); editTimer = setTimeout(() => fb.save(true).catch(() => {}), 1200); };
+  paper.addEventListener('input', () => { countWords(); scheduleAutoSave(); });
+  hdr.addEventListener('input', scheduleAutoSave); ftr.addEventListener('input', scheduleAutoSave);
   paper.addEventListener('keyup', updateState); paper.addEventListener('mouseup', updateState);
   paper.addEventListener('paste', async (e) => {
     const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
@@ -221,5 +224,5 @@ export async function mount(view, params) {
   if (params.get('id')) await fb.openId(params.get('id'));
   // autosave every 30s if file already saved
   const timer = setInterval(() => { if (fb.id) fb.save(true); }, 30000);
-  return () => { clearInterval(timer); fb.bar._cleanup(); document.removeEventListener('selectionchange', onSelChange); printCss.remove(); };
+  return () => { clearInterval(timer); if (editTimer) { clearTimeout(editTimer); fb.save(true).catch(() => {}); } fb.bar._cleanup(); document.removeEventListener('selectionchange', onSelChange); printCss.remove(); };
 }

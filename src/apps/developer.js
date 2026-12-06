@@ -21,17 +21,6 @@ for (let r = 2; r <= rows(); r++) {
 }
 log('Done. Rows processed: ' + (rows() - 1));`;
 
-const WORKER_SRC = `self.onmessage = (e) => {
-  const { code, data } = e.data; const logs = [];
-  const toRC = (ref) => { const m = /^([A-Z]+)(\\d+)$/i.exec(ref); let c = 0; for (const ch of m[1].toUpperCase()) c = c * 26 + ch.charCodeAt(0) - 64; return [ +m[2] - 1, c - 1 ]; };
-  const get = (ref) => { const [r, c] = toRC(ref); return (data[r] || [])[c] ?? ''; };
-  const set = (ref, v) => { const [r, c] = toRC(ref); (data[r] ||= [])[c] = v == null ? '' : String(v); };
-  const rows = () => data.length; const cols = () => Math.max(0, ...data.map((r) => (r || []).length));
-  const log = (...a) => logs.push(a.map((x) => typeof x === 'object' ? JSON.stringify(x) : String(x)).join(' '));
-  try { new Function('data', 'get', 'set', 'rows', 'cols', 'log', 'console', code)(data, get, set, rows, cols, log, { log }); self.postMessage({ ok: true, data, logs }); }
-  catch (err) { self.postMessage({ ok: false, error: String(err), logs }); }
-};`;
-
 export async function mount(view, params) {
   let name = 'Untitled project'; let mode = 'web';
   const files = { ...DEFAULT }; let active = 'html';
@@ -46,7 +35,7 @@ export async function mount(view, params) {
   renderTabs();
   const frame = h('iframe', { class: 'dev-preview', sandbox: 'allow-scripts allow-modals allow-forms', title: 'Preview' });
   const consoleEl = h('div', { class: 'dev-console' });
-  const build = (withConsole) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${get('css')}</style>${withConsole ? `<script>(()=>{const s=(t,a)=>parent.postMessage({__rrr:1,t,m:[...a].map(x=>{try{return typeof x==='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' ')},'*');['log','warn','error','info'].forEach(k=>{const o=console[k];console[k]=(...a)=>{s(k,a);o.apply(console,a)}});addEventListener('error',e=>s('error',[e.message+' (line '+e.lineno+')']));})()<\/script>` : ''}</head><body>${get('html')}<script>${get('js').replace(/<\/script/gi, '<\\/script')}<\/script></body></html>`;
+  const build = (withConsole) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src 'none'; img-src data: blob:; style-src 'unsafe-inline' data:; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><style>${get('css')}</style>${withConsole ? `<script>(()=>{const s=(t,a)=>parent.postMessage({__rrr:1,t,m:[...a].map(x=>{try{return typeof x==='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' ')},'*');['log','warn','error','info'].forEach(k=>{const o=console[k];console[k]=(...a)=>{s(k,a);o.apply(console,a)}});addEventListener('error',e=>s('error',[e.message+' (line '+e.lineno+')']));})()<\/script>` : ''}</head><body>${get('html')}<script>${get('js').replace(/<\/script/gi, '<\\/script')}<\/script></body></html>`;
   let timer; const schedule = () => { clearTimeout(timer); timer = setTimeout(run, 500); };
   const run = () => { consoleEl.textContent = ''; frame.srcdoc = build(true); };
   const onMsg = (e) => { if (e.data?.__rrr && e.source === frame.contentWindow) { consoleEl.append(h('div', { style: { color: e.data.t === 'error' ? '#f87171' : e.data.t === 'warn' ? '#fbbf24' : '' } }, `> ${e.data.m}`)); consoleEl.scrollTop = 1e9; } };
@@ -62,20 +51,39 @@ export async function mount(view, params) {
     const f = await loadFile(wbSel.value); const sh = f.data.sheets[0]; const data = [];
     for (const [k, c] of Object.entries(sh.cells)) { if (c.v == null) continue; const [r, cc] = k.split(',').map(Number); (data[r] ||= [])[cc] = c.v; }
     for (let i = 0; i < data.length; i++) data[i] ||= [];
-    const w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })));
-    const res = await new Promise((resolve) => { const to = setTimeout(() => { w.terminate(); resolve({ ok: false, error: 'Timed out after 5 seconds', logs: [] }); }, 5000); w.onmessage = (e) => { clearTimeout(to); w.terminate(); resolve(e.data); }; w.postMessage({ code: mEd.state.doc.toString(), data }); });
-    macroOut.textContent = (res.logs || []).map((l) => '> ' + l).join('\n') + (res.ok ? '' : `\n✖ ${res.error}`);
+    const macroCode = mEd.state.doc.toString().replace(/<\/script/gi, '<\\/script');
+    const frame = document.createElement('iframe');
+    frame.setAttribute('sandbox', 'allow-scripts');
+    frame.style.cssText = 'position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;border:0';
+    const source = '<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; connect-src \'none\'; img-src data:; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><script>' +
+      'function execute(data){const logs=[];const toRC=(ref)=>{const m=/^([A-Z]+)([0-9]+)$/i.exec(ref);if(!m)throw new Error("Invalid cell reference: "+ref);let c=0;for(const ch of m[1].toUpperCase())c=c*26+ch.charCodeAt(0)-64;return [+m[2]-1,c-1];};' +
+      'const get=(ref)=>{const [r,c]=toRC(ref);return (data[r]||[])[c]??"";};const set=(ref,v)=>{const [r,c]=toRC(ref);(data[r]||=[])[c]=v==null?"":String(v);};' +
+      'const rows=()=>data.length;const cols=()=>Math.max(0,...data.map(r=>(r||[]).length));const log=(...a)=>logs.push(a.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" "));' +
+      'try{(function(data,get,set,rows,cols,log,console){' + macroCode + '})(data,get,set,rows,cols,log,{log});parent.postMessage({__rrrMacro:1,ok:true,data,logs},"*");}' +
+      'catch(err){parent.postMessage({__rrrMacro:1,ok:false,error:String(err),logs},"*");}}' +
+      'addEventListener("message",e=>{if(e.data&&e.data.__rrrMacroRun===1)execute(e.data.data);});' + '<' + '/script>';
+    frame.srcdoc = source;
+    document.body.append(frame);
+    const res = await new Promise((resolve) => {
+      let settled = false;
+      const finish = (value) => { if (settled) return; settled = true; clearTimeout(timeout); removeEventListener('message', onResult); frame.remove(); resolve(value); };
+      const onResult = (event) => { if (event.source === frame.contentWindow && event.data?.__rrrMacro === 1) finish(event.data); };
+      addEventListener('message', onResult);
+      const timeout = setTimeout(() => finish({ ok: false, error: 'Timed out after 5 seconds', logs: [] }), 5000);
+      frame.addEventListener('load', () => frame.contentWindow.postMessage({ __rrrMacroRun: 1, data }, '*'), { once: true });
+    });
+    macroOut.textContent = (res.logs || []).map((l) => '> ' + l).join('\\n') + (res.ok ? '' : '\\n✖ ' + res.error);
     if (!res.ok) return;
     const cells = {}; for (const [k, c] of Object.entries(sh.cells)) if (c.s) cells[k] = { s: c.s };
     res.data.forEach((row, r) => (row || []).forEach((v, c) => { if (v !== '' && v != null) (cells[r + ',' + c] ||= {}).v = String(v); }));
     sh.cells = cells; sh.rows = Math.max(sh.rows, res.data.length + 20); sh.cols = Math.max(sh.cols, ...res.data.map((r) => (r || []).length));
     if (saveMode === 'copy') { delete f.id; f.name += ' (macro)'; }
-    const saved = await saveFile(f); macroOut.textContent += `\n✔ Saved to "${saved.name}". `;
-    macroOut.append(h('a', { href: `#/sheets?id=${saved.id}` }, 'Open in RRR Excel →'));
+    const saved = await saveFile(f); macroOut.textContent += '\\n✔ Saved to "' + saved.name + '". ';
+    macroOut.append(h('a', { href: '#/sheets?id=' + saved.id }, 'Open in RRR Excel →'));
     refreshWb();
   }
   const macroView = h('div', { class: 'dev-split', style: 'display:none' }, h('div', { class: 'dev-editors' }, macroEd),
-    h('div', { style: 'padding:12px;overflow:auto' }, h('h3', { style: 'margin-top:0' }, 'Sheets macro runner'), h('p', { class: 'muted' }, 'Runs your JavaScript in a sandboxed worker (no network, no page access) on the first sheet of a saved workbook. API: get(ref), set(ref, value), rows(), cols(), log(), data[][]'),
+    h('div', { style: 'padding:12px;overflow:auto' }, h('h3', { style: 'margin-top:0' }, 'Sheets macro runner'), h('p', { class: 'muted' }, 'Runs your JavaScript in an isolated sandboxed frame with a restrictive CSP (no network, no access to the main app) on the first sheet of a saved workbook. API: get(ref), set(ref, value), rows(), cols(), log(), data[][]'),
       h('label', { class: 'field' }, 'Workbook', wbSel), h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => runMacro('copy') }, '▶ Run & save as copy'), btn('▶ Run & overwrite', () => confirm('Overwrite the workbook?') && runMacro('over'))), h('h4', {}, 'Output'), macroOut));
   const webView = h('div', { class: 'dev-split' }, h('div', { class: 'dev-editors' }, tabsEl, holders.html, holders.css, holders.js), h('div', { style: 'display:flex;flex-direction:column;min-height:0' }, h('div', { style: 'flex:1;min-height:0' }, frame), consoleEl));
 

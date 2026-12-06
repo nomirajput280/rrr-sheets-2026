@@ -1,6 +1,6 @@
 # RRR Office 2026 · Powered by RRR Tech Limited
 
-Free, offline-first office suite: **Docs, Sheets, Slides, Publisher, Base, Developer, Data Compare, AI Hub**.
+Free, offline-first office suite: **Word, Excel, PowerPoint, Publisher, Access, Developer, Data Compare, OneNote, Outlook and AI Hub**.
 Live web app: https://rrr-sheets-2026.pages.dev
 
 Reference library: https://rrr-sheets-2026.pages.dev/reference/ (keyboard shortcuts + formula catalogue; copy and CSV/JSON export).
@@ -10,16 +10,16 @@ Reference library: https://rrr-sheets-2026.pages.dev/reference/ (keyboard shortc
 ## Download (v2.1.0)
 | Platform | Link |
 |---|---|
-| Windows 10/11 | [RRR-Office-2026-Setup.exe](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Office-2026-Setup.exe) (not code-signed yet → SmartScreen "More info → Run anyway"; see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)) |
+| Windows 10 Home/Pro 22H2 x64 and Windows 11 x64 | [RRR-Office-2026-Setup.exe](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Office-2026-Setup.exe) (not code-signed yet → SmartScreen "More info → Run anyway"; see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)) |
 | Linux | [RRR-Office-2026-linux-x86_64.AppImage](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Office-2026-linux-x86_64.AppImage) |
 | Android 7+ | https://rrr-sheets-2026.pages.dev/download/ |
 | iPhone / iPad / Mac / Chromebook | Install the web app: https://rrr-sheets-2026.pages.dev/app.html |
 
-Installers are built by GitHub Actions (`.github/workflows/release.yml`) whenever `RELEASE_VERSION` changes.
+Windows compatibility details: [docs/WINDOWS-COMPATIBILITY.md](docs/WINDOWS-COMPATIBILITY.md). Windows x86 (32-bit) is not supported. Windows 10 standard support ended on 14 October 2025; use the applicable ESU programme or upgrade Windows to remain security-supported.\n\nInstallers are built by GitHub Actions (`.github/workflows/release.yml`) whenever `RELEASE_VERSION` changes.
 Binary assets (icons, images) are stored base64-encoded in `tools/assets/`; run `node tools/restore-assets.cjs` after cloning.
 
 ## Windows app launchers
-The Windows installer now defines separate Start Menu shortcuts for RRR Word, RRR Excel, RRR PowerPoint, RRR Publisher, RRR Access, RRR Developer, Data Compare and AI Hub. Each shortcut opens its module in a separate Electron window using `--app=<module-id>`. These are separate launch entries/windows within one installed desktop package, not separate independently maintained native codebases.
+The Windows installer defines separate Start Menu shortcuts for RRR Word, RRR Excel, RRR PowerPoint, RRR Publisher, RRR Access, RRR Developer, Data Compare, AI Hub, OneNote, Outlook and Workspace & Backup. Each shortcut opens its module in a separate Electron window using `--app=<module-id>`. OneNote is a local notebook. Outlook currently provides a local calendar, tasks, contacts and mailto composition; mailbox synchronization is not implemented. Workspace & Backup exports and restores local app files. These are separate launch entries/windows within one installed desktop package, not separate independently maintained native codebases.
 
 ## Develop
 ```bash

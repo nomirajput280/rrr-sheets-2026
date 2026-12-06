@@ -303,3 +303,50 @@ textarea.notes{height:86px;flex:0 0 86px;margin:0;border:0;border-top:1px solid 
  .office-section-head{align-items:flex-start;flex-direction:column;gap:3px}
  .office-apps .launcher{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* RRR Office v2.2-v2.8: notebook, mail/calendar and workspace protection */
+.notes-shell{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;min-height:calc(100vh - 150px);padding:14px;background:var(--bg)}
+.notes-sidebar,.notes-main,.outlook-content{background:var(--panel);border:1px solid var(--border);border-radius:13px;min-width:0}
+.notes-sidebar{display:flex;flex-direction:column;gap:10px;padding:12px}
+.notes-side-head,.notes-toolbar,.outlook-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.notes-list{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:55vh}
+.notes-page{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer}
+.notes-page.on{border-color:var(--accent);background:var(--sel)}
+.notes-page small{color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.notes-side-actions{display:flex;flex-direction:column;gap:7px;margin-top:auto}
+.notes-main{display:flex;flex-direction:column;gap:12px;padding:16px;min-height:60vh}
+.notes-toolbar{padding-bottom:10px;border-bottom:1px solid var(--border)}
+.notes-toolbar h2{margin:0 0 3px}
+.notes-editor{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.notes-title{font-size:22px;font-weight:700;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;color:var(--text);padding:10px 2px}
+.notes-tags{max-width:100%;background:var(--bg);color:var(--text)}
+.notes-body{width:100%;min-height:420px;flex:1;resize:vertical;line-height:1.65;background:var(--bg);color:var(--text);font:15px/1.7 system-ui;padding:14px;border:1px solid var(--border);border-radius:10px}
+.outlook-shell{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;padding:14px;min-height:calc(100vh - 150px);background:var(--bg)}
+.outlook-nav{display:flex;flex-direction:column;gap:6px}
+.outlook-tab{text-align:left;padding:11px 13px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--text);cursor:pointer}
+.outlook-tab.on{border-color:var(--accent);background:var(--sel);font-weight:700}
+.outlook-content{padding:18px;overflow:auto}
+.outlook-head{align-items:flex-start;margin-bottom:14px;flex-wrap:wrap}
+.outlook-head h2{margin:0 0 3px}
+.outlook-form{display:flex;flex-direction:column;gap:9px;padding:14px;margin:12px 0 16px;border:1px solid var(--border);border-radius:11px;background:var(--bg)}
+.outlook-form input,.outlook-form textarea{width:100%;background:var(--panel);color:var(--text)}
+.outlook-events{display:flex;flex-direction:column;gap:8px}
+.outlook-event{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+.outlook-event>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.outlook-event small{color:var(--muted)}
+.outlook-task{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--border)}
+.outlook-task .done{text-decoration:line-through;color:var(--muted)}
+.settings-page{padding:18px}
+.settings-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin:14px 0}
+.settings-stats .card{display:flex;flex-direction:column;gap:4px;margin:0}
+.settings-stats b{font-size:24px}
+.settings-stats small{color:var(--muted)}
+.settings-actions{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:14px 0}
+@media(max-width:760px){
+ .notes-shell{grid-template-columns:1fr;padding:8px}.notes-sidebar{order:2}.notes-main{order:1;min-height:65vh}.notes-list{max-height:180px}
+ .outlook-shell{grid-template-columns:1fr;padding:8px}.outlook-nav{display:flex;flex-direction:row;overflow:auto}.outlook-tab{white-space:nowrap}.outlook-content{padding:12px}
+ .outlook-event{align-items:flex-start;flex-direction:column}.outlook-event .row{width:100%;flex-wrap:wrap}
+}
+
+.compat-warning{color:#b45309;font-weight:700}

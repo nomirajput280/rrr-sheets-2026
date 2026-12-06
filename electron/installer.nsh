@@ -9,6 +9,9 @@
   CreateShortCut "$SMPROGRAMS\RRR Tech Limited\RRR Developer.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "--app=developer"
   CreateShortCut "$SMPROGRAMS\RRR Tech Limited\RRR Data Compare.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "--app=compare"
   CreateShortCut "$SMPROGRAMS\RRR Tech Limited\RRR AI Hub.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "--app=ai"
+  CreateShortCut "$SMPROGRAMS\RRR Tech Limited\RRR OneNote.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "--app=notes"
+  CreateShortCut "$SMPROGRAMS\RRR Tech Limited\RRR Outlook.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "--app=outlook"
+  CreateShortCut "$SMPROGRAMS\RRR Tech Limited\Workspace & Backup.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "--app=settings"
 !macroend
 
 !macro customUnInstall
@@ -21,5 +24,8 @@
   Delete "$SMPROGRAMS\RRR Tech Limited\RRR Developer.lnk"
   Delete "$SMPROGRAMS\RRR Tech Limited\RRR Data Compare.lnk"
   Delete "$SMPROGRAMS\RRR Tech Limited\RRR AI Hub.lnk"
+  Delete "$SMPROGRAMS\RRR Tech Limited\RRR OneNote.lnk"
+  Delete "$SMPROGRAMS\RRR Tech Limited\RRR Outlook.lnk"
+  Delete "$SMPROGRAMS\RRR Tech Limited\Workspace & Backup.lnk"
   RMDir "$SMPROGRAMS\RRR Tech Limited"
 !macroend

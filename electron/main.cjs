@@ -21,7 +21,7 @@ const { pathToFileURL } = require('url');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 const ROOT = path.join(__dirname, 'app');
 
-const APP_ROUTES = { docs: 'RRR Word', sheets: 'RRR Excel', slides: 'RRR PowerPoint', publisher: 'RRR Publisher', base: 'RRR Access', developer: 'RRR Developer', compare: 'RRR Data Compare', ai: 'RRR AI Hub' };
+const APP_ROUTES = { docs: 'RRR Word', sheets: 'RRR Excel', slides: 'RRR PowerPoint', publisher: 'RRR Publisher', base: 'RRR Access', developer: 'RRR Developer', compare: 'RRR Data Compare', ai: 'RRR AI Hub', notes: 'RRR OneNote', outlook: 'RRR Outlook', settings: 'Workspace & Backup' };
 function requestedApp() {
   const arg = process.argv.find((x) => x.startsWith('--app='));
   const id = arg ? arg.slice(6) : '';
@@ -36,8 +36,8 @@ function createWindow(appId = '') {
   });
   win.loadURL('app://rrr/app.html' + (appId ? '#/' + appId : ''));
   // external links (AI Hub etc.) open in the system browser
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) { shell.openExternal(url); return { action: 'deny' }; } return { action: 'allow' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?:|mailto:)/i.test(url)) { shell.openExternal(url); return { action: 'deny' }; } return { action: 'allow' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); if (/^(https?:|mailto:)/i.test(url)) shell.openExternal(url); } });
 }
 
 const menu = Menu.buildFromTemplate([

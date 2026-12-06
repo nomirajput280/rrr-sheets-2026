@@ -1,7 +1,6 @@
 name: Build and verify RRR Office
 on:
   pull_request:
-    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -26,15 +25,37 @@ jobs:
           cache: npm
       - name: Restore binary assets
         run: node tools/restore-assets.cjs
-      - name: Install web dependencies
-        run: npm ci
+      - name: Synchronize and install web dependencies
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm ci
+      - name: Report dependency audit findings
+        shell: bash
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const a=require('./npm-audit.json'); console.log(JSON.stringify({total:a.metadata?.vulnerabilities,packages:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}))},null,2))"
       - name: Build web app and Cloudflare Pages output
         run: npm run build
+      - name: Synchronize desktop lockfile
+        working-directory: electron
+        run: npm install --package-lock-only --ignore-scripts
       - name: Install desktop dependencies
         working-directory: electron
         run: npm ci
       - name: Verify reference centre and offline artifacts
         run: node test/reference-smoke.cjs
+      - name: Verify enterprise calendar, backup and module flows
+        run: node test/enterprise-smoke.cjs
+      - name: Verify office file-format engines
+        run: node test/format-smoke.cjs
+      - name: Verify Windows x64 packaging configuration
+        if: matrix.target == 'win'
+        shell: pwsh
+        run: |
+          $package = Get-Content electron/package.json -Raw | ConvertFrom-Json
+          $arch = $package.build.win.target[0].arch
+          if ($arch -notcontains 'x64') { throw 'Windows installer must target x64.' }
+          Write-Host 'Windows installer architecture: x64'
       - name: Build desktop installer
         working-directory: electron
         run: npm run dist:${{ matrix.target }}
@@ -49,6 +70,11 @@ jobs:
           $installDir = Join-Path $env:RUNNER_TEMP "rrr-office-install-smoke"
           Start-Process -FilePath $installer.FullName -ArgumentList @("/S", "/D=$installDir") -Wait
           $app = Join-Path $installDir "RRR Office 2026.exe"
+          $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\RRR Tech Limited"
+          $shortcuts = @("RRR Office 2026","RRR Word","RRR Excel","RRR PowerPoint","RRR Publisher","RRR Access","RRR Developer","RRR Data Compare","RRR AI Hub","RRR OneNote","RRR Outlook","Workspace & Backup")
+          foreach ($name in $shortcuts) {
+            if (-not (Test-Path (Join-Path $startMenu ($name + ".lnk")))) { throw "Missing Start Menu shortcut: $name" }
+          }
           if (-not (Test-Path $app)) {
             Get-ChildItem -Force $installDir -ErrorAction SilentlyContinue | Format-Table FullName
             throw "RRR Office executable was not found after installation."
@@ -57,6 +83,7 @@ jobs:
           if (-not (Test-Path $uninstaller)) { throw "Uninstaller was not generated." }
           Start-Process -FilePath $uninstaller -ArgumentList "/S" -Wait
           if (Test-Path $installDir) { throw "Installer did not remove the application directory." }
+          if (Test-Path $startMenu) { throw "Installer did not remove its Start Menu shortcuts." }
       - name: Upload test installer
         uses: actions/upload-artifact@v4
         with:
