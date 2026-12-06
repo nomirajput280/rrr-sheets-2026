@@ -38,7 +38,7 @@ function layout({ path: p, title, desc, body, jsonld = [], h1 }) {
 <header class="nav"><div class="wrap">
 <a class="brand" href="/"><img src="/icons/icon-64.png" width="36" height="36" alt="RRR Sheets logo"><span>RRR Sheets 2026<small>by RRR Tech Limited</small></span></a>
 <button class="menu" aria-label="Menu">☰</button>
-<nav aria-label="Main"><a href="/#apps">Apps</a><a href="/#features">Features</a><a href="/#compare">Compare</a><a href="/download/">Download</a><a href="/about/">About</a><a href="/contact/">Contact</a><a class="btn p sm" href="/app.html">Open web app</a></nav>
+<nav aria-label="Main"><a href="/#apps">Apps</a><a href="/#features">Features</a><a href="/#compare">Compare</a><a href="/reference/">Shortcuts & formulas</a><a href="/download/">Download</a><a href="/about/">About</a><a href="/contact/">Contact</a><a class="btn p sm" href="/app.html">Open web app</a></nav>
 </div></header>
 <main>
 ${body}
@@ -223,6 +223,6 @@ page('404.html', layout({ path: '/404', title: 'Page not found | RRR Sheets 2026
 
 // ---------- robots + sitemap ----------
 fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
-const urls = [['/', '1.0', 'weekly'], ['/download/', '0.9', 'weekly'], ['/about/', '0.7', 'monthly'], ['/contact/', '0.6', 'monthly'], ['/app.html', '0.8', 'weekly'], ['/privacy/', '0.3', 'yearly'], ['/terms/', '0.3', 'yearly']];
+const urls = [['/', '1.0', 'weekly'], ['/download/', '0.9', 'weekly'], ['/reference/', '0.85', 'weekly'], ['/about/', '0.7', 'monthly'], ['/contact/', '0.6', 'monthly'], ['/app.html', '0.8', 'weekly'], ['/privacy/', '0.3', 'yearly'], ['/terms/', '0.3', 'yearly']];
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p, f]) => `  <url><loc>${SITE}${u}</loc><lastmod>${TODAY}</lastmod><changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
 console.log('site built:', fs.readdirSync(DIST).join(' '));
