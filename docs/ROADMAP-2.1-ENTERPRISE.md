@@ -51,8 +51,25 @@ Evolve the existing RRR Sheets 2026 repository into a cross-platform office suit
 4. No full Office 2019 compatibility claim until a feature matrix and interoperability corpus pass.
 5. Prioritize Windows 10 x64; test x86 separately only where dependencies support it.
 
-## Current source-review risks
-- Electron currently builds one suite launcher, not separate Word/Excel/etc. launchers.
-- Capacitor Android/iOS projects are shells around the web app, not independently packaged native editors.
-- Formula help includes newer functions; Excel 2016 compatibility must be labeled and tested.
-- Latest visible release workflow run failed; inspect its logs before advertising installers.
+## Implementation status on the v2.1 upgrade branch
+### Implemented in source (not yet merged or deployed)
+- Reference centre at `public/reference/index.html`: 83 keyboard shortcuts and 127 entries copied from the in-app formula-help catalogue; search, copy, CSV and JSON exports.
+- Reference link added to generated website navigation and sitemap.
+- Microsoft 365-inspired workspace dashboard: global search across app launchers and local recent files, quick-create Word/Excel/PowerPoint actions, app grid.
+- Electron app-specific routes/windows and Windows Start Menu launch entries.
+- Cross-platform Node.js copy script for desktop web assets.
+- Windows-safe static-site builder path resolution.
+- Release metadata aligned to v2.1.0.
+- Windows/Linux CI matrix plus reference/offline-artifact smoke checks.
+
+### Not yet implemented or verified
+- Latest Windows/Linux CI matrix must finish green; installer artifacts must be inspected and installed in a clean Windows 10 VM.
+- App windows are separate launch entries/routes inside one Electron package, not independent native codebases or separate app installers.
+- Word/Excel/PPTX feature parity is not complete; each module needs feature-level tests and file-format interoperability coverage.
+- Access, Publisher, Outlook and OneNote require deeper feature implementation and acceptance tests.
+- Android/iOS are existing Capacitor shells; native signing, Android release APK/AAB validation, iOS Xcode archive and store submission are outstanding.
+- Offline tests must cover first install, restart, local save/reopen, import/export and upgrade migration with network disabled.
+- Security review must verify Electron protocol path allowlisting, context bridge APIs, untrusted document import handling, API-key storage and CSP.
+
+## Version acceptance gates
+A version is complete only when its documented acceptance tests pass, CI artifacts are retained, and release notes identify known limitations. Do not mark a platform available until its signed or installable artifact has been produced and tested on that platform.
