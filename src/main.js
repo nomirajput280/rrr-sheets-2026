@@ -1,4 +1,6 @@
 import './styles.css';
+import './workspace.css';
+import { installWorkspaceChrome } from './core/workspace-chrome.js';
 import { h, $, toast, escapeHtml } from './core/ui.js';
 import { listFiles, deleteFile } from './core/store.js';
 import { t, lang, setLang } from './core/i18n.js';
@@ -6,6 +8,7 @@ import { getLicense } from './core/license.js';
 import { openFeedback, ping, siteUrl } from './core/site.js';
 getLicense(); // generate + auto-activate the Free Edition product key on first launch
 
+const cleaningModule = import.meta.glob('./views/clean.js')['./views/clean.js'];
 export const APPS = [
   { id: 'docs', icon: 'D', color: '#2563eb', load: () => import('./apps/docs.js') },
   { id: 'sheets', icon: 'S', color: '#16a34a', load: () => import('./apps/sheets.js') },
@@ -14,6 +17,13 @@ export const APPS = [
   { id: 'base', icon: 'B', color: '#9333ea', load: () => import('./apps/base.js') },
   { id: 'developer', icon: '</>', color: '#334155', load: () => import('./apps/developer.js') },
   { id: 'compare', icon: '⇄', color: '#ca8a04', load: () => import('./apps/compare.js') },
+  { id: 'clean', icon: 'CL', color: '#0e7490', load: async () => {
+    // Feature can be omitted from standalone preview builds.
+    if (!cleaningModule) return { mount: (view) => view.append(h('p', { class: 'loading' }, 'Data Cleaning is unavailable in this build.')) };
+    const { cleanView, mountClean } = await cleaningModule();
+    return { mount(view, params) { view.innerHTML = cleanView(); return mountClean(view, params); } };
+  } },
+  { id: 'converter', icon: 'CV', color: '#334ca3', load: () => import('./apps/ai-office.js').then(({ mountConverter }) => ({ mount: mountConverter })) },
   { id: 'ai', icon: 'AI', color: '#db2777', load: () => import('./apps/aihub.js') },
   { id: 'ai-office', icon: 'AO', color: '#6d28d9', load: () => import('./apps/ai-office.js') },
   { id: 'notes', icon: 'N', color: '#0f766e', load: () => import('./apps/notes.js') },
@@ -22,7 +32,7 @@ export const APPS = [
 ];
 const PAGES = { download: () => import('./pages/download.js'), about: () => import('./pages/about.js'), account: () => import('./pages/account.js') };
 
-const appIcon = (a, size = 48) => h('span', { class: 'appicon', style: { background: a.color, width: size + 'px', height: size + 'px', fontSize: size * 0.36 + 'px' } }, a.icon);
+const appIcon = (a, size = 48) => h('span', { 'aria-hidden': 'true', class: 'appicon', style: { background: a.color, width: size + 'px', height: size + 'px', fontSize: size * 0.36 + 'px' } }, a.icon);
 
 let cleanup = null;
 async function route() {
@@ -42,6 +52,7 @@ async function route() {
       const mod = await app.load();
       view.innerHTML = '';
       cleanup = (await mod.mount(view, params)) || null;
+      installWorkspaceChrome(view, app, APPS, t);
     } else if (PAGES[path]) {
       view.className = 'page'; if (lang === 'ur') view.dir = 'rtl';
       const mod = await PAGES[path]();
@@ -77,7 +88,7 @@ async function portal(view) {
       h('a', { class: 'create-card', href: '#/sheets' }, appIcon(APPS[1], 42), h('span', {}, h('b', {}, 'Blank workbook'), h('small', {}, 'RRR Excel'))),
       h('a', { class: 'create-card', href: '#/slides' }, appIcon(APPS[2], 42), h('span', {}, h('b', {}, 'Blank presentation'), h('small', {}, 'RRR PowerPoint')))));
   const grid = h('section', { class: 'office-apps' },
-    h('div', { class: 'office-section-head' }, h('h2', {}, 'Your applications'), h('span', { class: 'muted' }, 'Open each tool independently')),
+    h('div', { class: 'office-section-head' }, h('h2', {}, 'Your applications'), h('span', { class: 'muted' }, 'Create, edit and manage files on this device')),
     h('div', { class: 'launcher' }));
   const appGrid = grid.querySelector('.launcher');
   for (const a of APPS) {
