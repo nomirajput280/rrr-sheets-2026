@@ -13,7 +13,7 @@ export default defineConfig({
       manifest: {
         name: 'RRR Office 2026',
         short_name: 'RRR Office',
-        description: 'Free offline office suite by RRR Tech Limited: Word, Excel, PowerPoint, Publisher, Access, Developer, Data Compare and AI Hub.',
+        description: 'Free offline office suite by RRR Tech Limited: Word, Excel, PowerPoint, Publisher, Access, Developer, Data Compare, OneNote, Outlook and AI Hub.',
         theme_color: '#2b5fb8',
         background_color: '#f4f6fb',
         display: 'standalone',
@@ -36,6 +36,8 @@ export default defineConfig({
           { name: 'RRR Developer', url: './app.html#/developer', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
           { name: 'Data Compare', url: './app.html#/compare', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
           { name: 'RRR AI Hub', url: './app.html#/ai', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'RRR OneNote', url: './app.html#/notes', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'RRR Outlook', url: './app.html#/outlook', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
         ],
       },
       workbox: {
