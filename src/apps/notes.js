@@ -61,5 +61,5 @@ export async function mount(view, params) {
   shell.append(sidebar, main); view.append(fb.bar, shell);
   renderList(); renderEditor();
   if (params.get('id')) await fb.openId(params.get('id'));
-  return () => { clearTimeout(timer); fb.bar._cleanup(); };
+  return () => { flush(); clearTimeout(timer); fb.save(true).catch(() => {}); fb.bar._cleanup(); };
 }
