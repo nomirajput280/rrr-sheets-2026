@@ -25,13 +25,22 @@ jobs:
           cache: npm
       - name: Restore binary assets
         run: node tools/restore-assets.cjs
-      - name: Install web dependencies
-        run: npm ci
+      - name: Install and remediate web dependencies
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm ci
+          npm audit fix
       - name: Report dependency audit findings
         shell: bash
         run: |
           npm audit --json > npm-audit.json || true
           node -e "const a=require('./npm-audit.json'); console.log(JSON.stringify(Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable})),null,2))"
+      - name: Upload remediated npm lockfile
+        if: matrix.target == 'linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: remediated-npm-lockfile
+          path: package-lock.json
       - name: Build web app and Cloudflare Pages output
         run: npm run build
       - name: Install desktop dependencies
