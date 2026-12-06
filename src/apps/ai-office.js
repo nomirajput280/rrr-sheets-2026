@@ -142,6 +142,7 @@ export async function mount(view) {
     const context = attachments.filter(a => a.text).map(a => '\\n\\n[FILE: ' + a.file.name + ']\\n' + a.text.slice(0, 45000)).join('');
     const userContent = question + (context ? '\\n\\nATTACHED FILE EXCERPTS:' + context : '');
     addMessage('user', question + (attachments.length ? '\\nAttached files: ' + attachments.map(a => a.file.name).join(', ') : ''));
+    history.push({ role: 'user', parts: [{ text: userContent }] });
     const answer = addMessage('assistant', 'Thinking…');
     prompt.value = ''; send.disabled = true;
     try {
@@ -149,12 +150,14 @@ export async function mount(view) {
       prefs.set('ai.office.model', modelInput.value.trim() || DEFAULT_MODEL);
       const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelInput.value.trim() || DEFAULT_MODEL) + ':generateContent?key=' + encodeURIComponent(apiKey), {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ role: 'user', parts: [{ text: userContent }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } })
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents: history.slice(-12), generationConfig: { temperature: 0.2, maxOutputTokens: 4096 } })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error?.message || 'Gemini request failed (' + response.status + ')');
-      answer.lastChild.textContent = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || 'The model returned no text.';
-    } catch (e) { answer.lastChild.textContent = 'Request failed: ' + e.message; answer.style.color = 'var(--danger)'; }
+      const reply = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || 'The model returned no text.';
+      answer.lastChild.textContent = reply;
+      history.push({ role: 'model', parts: [{ text: reply }] });
+    } catch (e) { history.pop(); answer.lastChild.textContent = 'Request failed: ' + e.message; answer.style.color = 'var(--danger)'; }
     finally { send.disabled = false; chat.scrollTop = chat.scrollHeight; }
   }
   send.onclick = askAI;
