@@ -5,7 +5,25 @@
   // native shells and installed PWA go straight to the suite
   if (window.Capacitor || window.rrrDesktop) { location.replace('/app.html' + location.hash); return; }
   if (/^#\/[a-z]/.test(location.hash)) { location.replace('/app.html' + location.hash); return; }
-  $('.menu')?.addEventListener('click', () => $('.nav nav').classList.toggle('open'));
+  const menu = $('.menu'), nav = $('#main-nav');
+  const setMenu = (open) => { nav?.classList.toggle('open', open); menu?.setAttribute('aria-expanded', String(open)); };
+  menu?.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+  nav?.addEventListener('click', (event) => { if (event.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu?.getAttribute('aria-expanded') === 'true') { setMenu(false); menu.focus(); }
+  });
+  const filters = $$('[data-catalog-filter]'), catalog = $$('[data-catalog-tags]');
+  const controls = $('.catalog-controls'), resultCount = $('#catalog-count');
+  if (controls && resultCount && catalog.length) {
+    controls.hidden = false;
+    for (const button of filters) button.addEventListener('click', () => {
+      const filter = button.dataset.catalogFilter;
+      for (const item of filters) item.setAttribute('aria-pressed', String(item === button));
+      for (const card of catalog) card.hidden = filter !== 'all' && !card.dataset.catalogTags.split(' ').includes(filter);
+      const count = catalog.filter(card => !card.hidden).length;
+      resultCount.textContent = count + (count === 1 ? ' app shown' : ' apps shown');
+    });
+  }
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 }) : null;
   $$('.reveal').forEach((el) => (io ? io.observe(el) : el.classList.add('in')));
   // live content

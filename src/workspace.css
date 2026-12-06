@@ -1,0 +1,26 @@
+/* RRR workspace chrome: responsive command categories over existing editor controls. */
+.workspace-chrome{align-items:center;display:flex;flex:0 0 auto;gap:8px;justify-content:space-between;min-width:0;padding:2px 10px 0;background:var(--panel);border-bottom:1px solid var(--border)}
+.workspace-commands{display:flex;gap:2px;overflow-x:auto;min-width:0;scrollbar-width:thin}
+.workspace-command{border:0;border-radius:6px 6px 0 0;background:transparent;min-height:38px;padding:6px 12px;white-space:nowrap;color:var(--muted);border-bottom:3px solid transparent}
+.workspace-command[aria-pressed=true]{color:var(--text);font-weight:700;border-bottom-color:var(--workspace-accent,var(--accent))}
+.workspace-command:focus-visible,.workspace-app-picker:focus-visible,.workspace-command-picker:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.workspace-app-picker{font-size:12px;max-width:min(36%,190px);padding:5px 8px;margin-block:4px;color:var(--text)}
+.workspace-ribbon{min-height:0;padding-block:6px;flex:none}
+.workspace-ribbon .tb-group[hidden]{display:none}
+.workspace-tool-label{font-weight:700;padding:6px 0}
+.workspace-tool-flow{overflow:auto;flex:1;min-height:0;width:min(100%,850px);margin-inline:auto;padding:clamp(12px,3vw,28px)}
+.workspace-tool-intro{padding:4px 0 16px}
+.workspace-tool-intro h1{margin:4px 0}
+.workspace-tool-intro p{color:var(--muted);margin:0}
+.app-clean{overflow-y:auto!important}
+.workspace-command-picker{display:none}
+@media(max-width:620px){
+  #topbar:has(+ #view.has-workspace-chrome) .topnav a[data-i18n]{display:none}
+  #topbar:has(+ #view.has-workspace-chrome) #apptitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .workspace-chrome{padding-inline:6px;gap:4px}
+  .workspace-commands{display:none}
+  .workspace-command-picker{display:block;max-width:52%;min-height:36px;margin-block:4px;font-size:13px}
+  .workspace-app-picker{max-width:45%;min-height:36px}
+  .workspace-ribbon{padding-inline:4px}
+}
+@media print{.workspace-chrome{display:none!important}}
