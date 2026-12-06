@@ -5,7 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     strategy:
@@ -18,17 +18,19 @@ jobs:
             target: linux
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - name: Restore binary assets
         run: node tools/restore-assets.cjs
-      - name: Synchronize and install web dependencies
-        run: |
-          npm install --package-lock-only --ignore-scripts
-          npm ci
+      - name: Remediate web dependency lockfile
+        run: npm audit fix --package-lock-only --ignore-scripts
+      - name: Install web dependencies
+        run: npm ci
+      - name: Enforce web dependency security gate
+        run: npm audit --audit-level=moderate
       - name: Report dependency audit findings
         shell: bash
         run: |
@@ -36,12 +38,15 @@ jobs:
           node -e "const a=require('./npm-audit.json'); console.log(JSON.stringify({total:a.metadata?.vulnerabilities,packages:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}))},null,2))"
       - name: Build web app and Cloudflare Pages output
         run: npm run build
-      - name: Synchronize desktop lockfile
+      - name: Remediate desktop dependency lockfile
         working-directory: electron
-        run: npm install --package-lock-only --ignore-scripts
+        run: npm audit fix --package-lock-only --ignore-scripts
       - name: Install desktop dependencies
         working-directory: electron
         run: npm ci
+      - name: Enforce desktop dependency security gate
+        working-directory: electron
+        run: npm audit --audit-level=moderate
       - name: Verify reference centre and offline artifacts
         run: node test/reference-smoke.cjs
       - name: Verify enterprise calendar, backup and module flows
@@ -84,8 +89,21 @@ jobs:
           Start-Process -FilePath $uninstaller -ArgumentList "/S" -Wait
           if (Test-Path $installDir) { throw "Installer did not remove the application directory." }
           if (Test-Path $startMenu) { throw "Installer did not remove its Start Menu shortcuts." }
+      - name: Commit audited dependency lockfiles
+        if: matrix.target == 'linux' && github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json electron/package-lock.json
+          if git diff --cached --quiet; then
+            echo "Dependency lockfiles already clean."
+          else
+            git commit -m "chore(security): apply audited dependency updates"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
       - name: Upload test installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: rrr-office-${{ matrix.target }}-${{ github.sha }}
           path: |
