@@ -5,8 +5,8 @@ export const DEFAULT_CONTENT = {
   manifest: {
     version: '2.1.0',
     released: '2026-11-29',
-    windows: { url: GH + 'RRR-Sheets-2026-Setup.exe', size: '≈ 95 MB', label: 'Windows 10 / 11 (64-bit)' },
-    linux: { url: GH + 'RRR-Sheets-2026-linux-x86_64.AppImage', size: '≈ 120 MB', label: 'Linux AppImage (64-bit)' },
+    windows: { url: GH + 'RRR-Office-2026-Setup.exe', size: '≈ 95 MB', label: 'Windows 10 / 11 (64-bit)' },
+    linux: { url: GH + 'RRR-Office-2026-linux-x86_64.AppImage', size: '≈ 120 MB', label: 'Linux AppImage (64-bit)' },
     android: { url: '/downloads/RRR-Sheets-2026.apk', size: '≈ 6 MB', label: 'Android 7.0+ (APK)' },
     mac: { url: '/app.html', size: '', label: 'macOS: install the web app (native .dmg coming soon)' },
     ios: { url: '/app.html', size: '', label: 'iPhone / iPad: Safari → Share → Add to Home Screen' },
