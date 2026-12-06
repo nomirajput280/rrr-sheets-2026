@@ -7,7 +7,7 @@ Reference library: https://rrr-sheets-2026.pages.dev/reference/ (keyboard shortc
 
 > Roman Urdu: Ye ek muft office suite hai. Pehli dafa website kholne ke baad internet ke baghair bhi chalta hai. Files aap ke apne device par save hoti hain.
 
-## Download (v2.1.0)
+## Download (v2.8.0 candidate)
 | Platform | Link |
 |---|---|
 | Windows 10 Home/Pro 22H2 x64 and Windows 11 x64 | [RRR-Office-2026-Setup.exe](https://github.com/nomirajput280/rrr-sheets-2026/releases/latest/download/RRR-Office-2026-Setup.exe) (not code-signed yet → SmartScreen "More info → Run anyway"; see [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md)) |
