@@ -41,6 +41,8 @@ jobs:
         run: node test/reference-smoke.cjs
       - name: Verify enterprise calendar, backup and module flows
         run: node test/enterprise-smoke.cjs
+      - name: Verify office file-format engines
+        run: node test/format-smoke.cjs
       - name: Build desktop installer
         working-directory: electron
         run: npm run dist:${{ matrix.target }}
