@@ -276,3 +276,30 @@ textarea.notes{height:86px;flex:0 0 86px;margin:0;border:0;border-top:1px solid 
 .sorter{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;max-height:70vh;overflow:auto;padding:4px;min-width:min(900px,88vw)}
 .sort-item{position:relative;border:2px solid transparent;border-radius:8px;cursor:grab;overflow:hidden;box-shadow:var(--shadow)}.sort-item.on{border-color:var(--accent)}.sort-item.over{border-color:#16a34a;transform:scale(1.02)}.sort-item span{position:absolute;left:6px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:0 6px;border-radius:6px}
 .sort-item .ce-stage{pointer-events:none}
+
+
+/* RRR Office workspace dashboard */
+.office-welcome{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:30px 34px;margin:4px 0 24px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(120deg,var(--panel),var(--bg));box-shadow:var(--shadow)}
+.office-welcome-copy{min-width:0;flex:1}.office-eyebrow{display:inline-block;margin-bottom:8px;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:1.4px}
+.office-welcome h1{margin:0 0 7px;font-size:clamp(27px,4vw,38px);letter-spacing:-.8px}.office-welcome p{max-width:650px;margin:0 0 17px;color:var(--muted)}
+.office-welcome-mark{display:grid;place-items:center;flex:none;width:140px;height:140px;border-radius:26px;background:var(--panel);border:1px solid var(--border)}
+.office-welcome-mark img{width:92px;height:92px;object-fit:contain}
+.office-search{width:min(100%,620px);height:46px;padding:0 15px;border:1px solid var(--border);border-radius:11px;background:var(--bg);color:var(--text);font:inherit;outline:none}
+.office-search:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
+.quick-create,.office-apps{margin:0 0 24px}.office-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 11px}.office-section-head h2{font-size:18px;margin:0}
+.create-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.create-card{display:flex;align-items:center;gap:12px;padding:15px;background:var(--panel);border:1px solid var(--border);border-radius:13px;text-decoration:none;color:var(--text);transition:border-color .15s,transform .15s}
+.create-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.create-card span:last-child{display:flex;flex-direction:column;gap:2px}.create-card small{color:var(--muted)}
+.office-apps .launcher{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.office-apps .launch{min-height:120px}
+.office-recent{margin-top:0}
+.office-recent .recent-head{margin-bottom:8px}
+.office-recent .recent-list{min-height:36px}
+.launch[hidden]{display:none!important}
+@media(max-width:760px){
+ .office-welcome{padding:20px;gap:10px}.office-welcome-mark{width:76px;height:76px;border-radius:17px}.office-welcome-mark img{width:56px;height:56px}
+ .office-welcome p{font-size:13px}.create-grid{grid-template-columns:1fr}.create-card{padding:12px}
+ .office-section-head{align-items:flex-start;flex-direction:column;gap:3px}
+ .office-apps .launcher{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
