@@ -55,7 +55,7 @@ export async function mount(view, params) {
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox', 'allow-scripts');
     frame.style.cssText = 'position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;border:0';
-    const source = '<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \\'none\\'; script-src \\'unsafe-inline\\'; connect-src \\'none\\'; img-src data:; style-src \\'unsafe-inline\\'; object-src \\'none\\'; base-uri \\'none\\'; form-action \\'none\\'"><script>' +
+    const source = '<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; connect-src \'none\'; img-src data:; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><script>' +
       'function execute(data){const logs=[];const toRC=(ref)=>{const m=/^([A-Z]+)([0-9]+)$/i.exec(ref);if(!m)throw new Error("Invalid cell reference: "+ref);let c=0;for(const ch of m[1].toUpperCase())c=c*26+ch.charCodeAt(0)-64;return [+m[2]-1,c-1];};' +
       'const get=(ref)=>{const [r,c]=toRC(ref);return (data[r]||[])[c]??"";};const set=(ref,v)=>{const [r,c]=toRC(ref);(data[r]||=[])[c]=v==null?"":String(v);};' +
       'const rows=()=>data.length;const cols=()=>Math.max(0,...data.map(r=>(r||[]).length));const log=(...a)=>logs.push(a.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" "));' +
