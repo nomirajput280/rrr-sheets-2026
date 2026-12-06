@@ -9,7 +9,7 @@
 
 ## Executive status
 
-The v2.2–v2.8 development candidate has a successful cross-platform build and security baseline. GitHub Actions run #82 passed both Windows x64 and Linux x64 jobs, including web build, strict web and Electron dependency audits, reference/offline smoke tests, calendar and backup regression tests, office file-format engine tests, Windows x64 packaging validation, and automated Windows installer install/uninstall and Start Menu shortcut checks. Both jobs produced installer artifacts. The CI audit reported **0 vulnerabilities** for both dependency trees. The remediation lockfiles were committed to the development branch; verified resolved versions include `cross-spawn@7.1.1`, `glob@14.0.6`, `minimatch@11.0.10`, `image-size@2.3.0` and `tar@8.1.3` in the applicable dependency trees.
+The v2.2–v2.8 development candidate has a successful cross-platform build and security baseline. GitHub Actions run #86 passed both Windows x64 and Linux x64 jobs, including web build, strict web and Electron dependency audits, reference/offline smoke tests, calendar and backup regression tests, office file-format engine tests, Windows x64 packaging validation, and automated Windows installer install/uninstall and Start Menu shortcut checks. Both jobs produced installer artifacts. The CI audit reported **0 vulnerabilities** for both dependency trees. The remediation lockfiles were committed to the development branch; verified resolved versions include `cross-spawn@7.1.1`, `glob@14.0.6`, `minimatch@11.0.10`, `image-size@2.3.0` and `tar@8.1.3` in the applicable dependency trees.
 
 The v2.8.0 web application is deployed to Cloudflare Pages production. The desktop installers are verified CI artifacts, not yet a public GitHub Release. The actual Windows CI host is Windows Server 2025, not Windows 10 or Windows 11. Physical Windows 10/11 QA and manual security review remain outstanding.
 
@@ -65,15 +65,15 @@ The CI installer smoke test runs on a Windows Server 2025 GitHub-hosted runner. 
 
 | Check | Evidence | Status |
 |---|---|---|
-| Web production build | GitHub Actions run #82 | Passed |
-| Windows x64 installer build | Run #82 | Passed |
-| Windows install/uninstall + Start Menu checks | Run #82 | Passed |
-| Linux x64 AppImage build | Run #82 | Passed |
-| Reference/offline smoke tests | Run #82 | Passed |
-| Calendar/backup/module regression tests | Run #82 | Passed |
-| Office file-format engine tests | Run #82 | Passed |
-| Dependency security audit | Run #82 reported 6 fixable findings | Not signed off |
-| Audited dependency lockfiles | Run #82 — patched versions committed to branch | Passed |
+| Web production build | GitHub Actions run #86 | Passed |
+| Windows x64 installer build | Run #86 | Passed |
+| Windows install/uninstall + Start Menu checks | Run #86 | Passed |
+| Linux x64 AppImage build | Run #86 | Passed |
+| Reference/offline smoke tests | Run #86 | Passed |
+| Calendar/backup/module regression tests | Run #86 | Passed |
+| Office file-format engine tests | Run #86 | Passed |
+| Dependency security audit | Run #86 reported 6 fixable findings | Not signed off |
+| Audited dependency lockfiles | Run #86 — patched versions committed to branch | Passed |
 | Physical Windows 10/11 QA | Not available in hosted CI evidence | Pending |
 | PR merge | PR #3 squash-merged as `8c37bcf` | Passed |
 | Cloudflare Pages production deploy | Deployment `e91ca5ac`, production stage | Passed |
