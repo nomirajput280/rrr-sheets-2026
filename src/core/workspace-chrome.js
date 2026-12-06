@@ -34,21 +34,29 @@ export function installWorkspaceChrome(view, app, apps, t) {
     const bar = h('div', { class: 'workspace-commands', role: 'group', 'aria-label': t('workspaceCommands') });
     ribbon.id = 'workspace-ribbon';
     ribbon.classList.add('workspace-ribbon');
+    const name = category => (rtl() && UR[category]) || category;
     const buttons = [];
-    for (const [category, labels] of categories) {
+    const compact = h('select', {
+      class: 'workspace-command-picker', 'aria-label': t('workspaceCommands'), 'aria-controls': ribbon.id,
+    }, [...categories.keys()].map(category => h('option', { value: category }, name(category))));
+    function choose(category) {
+      const labels = categories.get(category);
+      for (const item of buttons) item.setAttribute('aria-pressed', String(item.dataset.commandCategory === category));
+      for (const { node, label } of currentGroups) node.hidden = labels !== null && !labels.includes(label);
+      ribbon.scrollLeft = 0;
+      compact.value = category;
+    }
+    compact.addEventListener('change', () => choose(compact.value));
+    for (const category of categories.keys()) {
       const button = h('button', {
         type: 'button', class: 'workspace-command', 'aria-controls': ribbon.id,
         'data-command-category': category, 'aria-pressed': String(category === 'All'),
-        onclick: () => {
-          for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
-          for (const { node, label } of currentGroups) node.hidden = labels !== null && !labels.includes(label);
-          ribbon.scrollLeft = 0;
-        },
-      }, (rtl() && UR[category]) || category);
+        onclick: () => choose(category),
+      }, name(category));
       buttons.push(button);
       bar.append(button);
     }
-    tools.append(bar, picker);
+    tools.append(bar, compact, picker);
     ribbon.before(tools);
   } else {
     tools.append(h('span', { class: 'workspace-tool-label' }, t(app.id)), picker);
