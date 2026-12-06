@@ -100,6 +100,8 @@ jobs:
             echo "Dependency lockfiles already clean."
           else
             git commit -m "chore(security): apply audited dependency updates"
+            git fetch origin "${GITHUB_HEAD_REF}"
+            git rebase "origin/${GITHUB_HEAD_REF}"
             git push origin "HEAD:${GITHUB_HEAD_REF}"
           fi
       - name: Upload test installer
