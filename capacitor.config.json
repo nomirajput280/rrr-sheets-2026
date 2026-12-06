@@ -1,6 +1,6 @@
 {
   "appId": "com.rrrtech.sheets2026",
-  "appName": "RRR Sheets 2026",
+  "appName": "RRR Office 2026",
   "webDir": "dist",
   "android": { "allowMixedContent": false },
   "ios": { "contentInset": "automatic" }

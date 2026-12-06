@@ -29,7 +29,7 @@ function newBook() {
   for (let c = 0; c < 4; c++) s.cells[key(0, c)].s = { b: 1, bg: '#dbe7ff' };
   s.cells[key(5, 2)].s = { b: 1 }; s.cells[key(5, 3)].s = { b: 1, fmt: 'pkr' };
   s.colW[0] = 140; s.colW[2] = 110;
-  return { sheets: [s], charts: [] };
+  return { sheets: [s], charts: [], compatibility: 'all' };
 }
 
 function toHF(raw) {
@@ -432,7 +432,7 @@ export async function mount(view, params) {
       }
       ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: maxR, c: maxC } });
       if (s.merges?.length) ws['!merges'] = s.merges.map((m) => ({ s: { r: m.r1, c: m.c1 }, e: { r: m.r2, c: m.c2 } }));
-      for (const [k, txt] of Object.entries(s.comments || {})) { const [r, c] = k.split(',').map(Number); const a = XLSX.utils.encode_cell({ r, c }); ws[a] ||= { t: 's', v: '' }; ws[a].c = [{ a: 'RRR Sheets', t: txt }]; maxR = Math.max(maxR, r); maxC = Math.max(maxC, c); }
+      for (const [k, txt] of Object.entries(s.comments || {})) { const [r, c] = k.split(',').map(Number); const a = XLSX.utils.encode_cell({ r, c }); ws[a] ||= { t: 's', v: '' }; ws[a].c = [{ a: 'RRR Excel', t: txt }]; maxR = Math.max(maxR, r); maxC = Math.max(maxC, c); }
       ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: maxR, c: maxC } });
       ws['!cols'] = Array.from({ length: maxC + 1 }, (_, i) => ({ wpx: s.colW[i] || 90 }));
       XLSX.utils.book_append_sheet(wb, ws, s.name);
@@ -672,14 +672,30 @@ export async function mount(view, params) {
   const ALL_FN = HyperFormula.getRegisteredFunctionNames('enGB').sort();
   const ac = h('div', { class: 'acpop', style: 'display:none' }); document.body.append(ac);
   const fnHint = h('div', { class: 'fnhint' });
+  const MODERN_FN = new Set(['IFS','SWITCH','MAXIFS','MINIFS','TEXTJOIN','CONCAT','XLOOKUP','XMATCH','FILTER','SORT','SORTBY','UNIQUE','SEQUENCE','TOCOL','TOROW','TAKE','DROP','CHOOSECOLS','CHOOSEROWS','LET','TEXTBEFORE','TEXTAFTER']);
+  const compatibility = selectBox([['all','All functions'],['2016','Excel 2016 mode']], v => { book.compatibility = v; acUpdate(acInput || finput); toast(v === '2016' ? 'Excel 2016 compatibility warnings enabled' : 'All supported formulas enabled'); }, 'Formula compatibility');
+  compatibility.value = book.compatibility || 'all';
+  const compatibilityReport = () => {
+    const used = new Set();
+    for (const sh of book.sheets) for (const cell of Object.values(sh.cells || {})) {
+      const formula = String(cell?.v || '');
+      if (!formula.startsWith('=')) continue;
+      for (const fn of MODERN_FN) if (formula.toUpperCase().replace(/\s+/g, '').includes(fn + '(')) used.add(fn);
+    }
+    const names = [...used].sort();
+    modal('Excel 2016 compatibility report', h('div', {}, names.length
+      ? h('p', {}, 'These newer functions may not calculate in Excel 2016: ' + names.join(', '))
+      : h('p', {}, 'No known newer-than-Excel-2016 functions were detected in this workbook.'),
+      h('small', { class: 'muted' }, 'This is a formula-name check, not a guarantee of complete file-format compatibility.')), [{ label: 'Close', primary: true }]);
+  };
   let acItems = [], acIdx = 0, acInput = null;
   function acUpdate(inp) {
     acInput = inp; const v = inp.value, pos = inp.selectionStart ?? v.length;
     const before = v.slice(0, pos); const hint = (() => { let depth = 0; for (let i = before.length - 1; i >= 0; i--) { const ch = before[i]; if (ch === ')') depth++; else if (ch === '(') { if (depth === 0) { const m = /([A-Z][A-Z0-9.]*)$/i.exec(before.slice(0, i)); return m && m[1].toUpperCase(); } depth--; } } return null; })();
-    fnHint.textContent = ''; if (v.startsWith('=') && hint) { const hp = FN_HELP[hint]; fnHint.append(h('b', {}, hint), '(' + (hp ? hp[0] : '…') + ')', hp ? h('span', { class: 'muted' }, '  ·  ' + hp[1]) : ''); }
+    fnHint.textContent = ''; if (v.startsWith('=') && hint) { const hp = FN_HELP[hint]; fnHint.append(h('b', {}, hint), '(' + (hp ? hp[0] : '…') + ')', hp ? h('span', { class: 'muted' }, '  ·  ' + hp[1]) : '', book.compatibility === '2016' && MODERN_FN.has(hint) ? h('span', { class: 'compat-warning' }, '  ·  Not supported in Excel 2016') : ''); }
     const m = /(?:^=|[=(,+\-*/^&<> ])([A-Z][A-Z0-9.]*)$/i.exec(before);
     if (!v.startsWith('=') || !m || m[1].length < 1) { ac.style.display = 'none'; acItems = []; return; }
-    const pre = m[1].toUpperCase(); acItems = ALL_FN.filter((f) => f.startsWith(pre)).slice(0, 12);
+    const pre = m[1].toUpperCase(); acItems = ALL_FN.filter((f) => f.startsWith(pre) && (book.compatibility !== '2016' || !MODERN_FN.has(f))).slice(0, 12);
     if (!acItems.length || (acItems.length === 1 && acItems[0] === pre)) { ac.style.display = 'none'; acItems = []; return; }
     acIdx = 0; renderAc(); const r = inp.getBoundingClientRect(); ac.style.left = r.left + 'px'; ac.style.top = r.bottom + 2 + 'px'; ac.style.display = '';
   }
@@ -736,8 +752,8 @@ export async function mount(view, params) {
   const fb = fileBar('sheets', {
     getName: () => name, setName: (n) => (name = n),
     serialize: () => JSON.parse(JSON.stringify(book)),
-    deserialize: (d) => { book = d; cur = 0; hidden.clear(); buildHF(); renderGrid(); select(0, 0); },
-    newDoc: () => { book = { sheets: [newSheet('Sheet1')], charts: [] }; cur = 0; hidden.clear(); buildHF(); renderGrid(); select(0, 0); },
+    deserialize: (d) => { book = { compatibility: 'all', ...d }; compatibility.value = book.compatibility; cur = 0; hidden.clear(); buildHF(); renderGrid(); select(0, 0); },
+    newDoc: () => { book = { sheets: [newSheet('Sheet1')], charts: [], compatibility: 'all' }; compatibility.value = 'all'; cur = 0; hidden.clear(); buildHF(); renderGrid(); select(0, 0); },
     shortcuts: SHORTCUTS,
   });
 
@@ -745,6 +761,7 @@ export async function mount(view, params) {
   const fill = h('input', { type: 'color', class: 'tb', value: '#fff2cc', title: 'Fill color', oninput: (e) => setStyle('bg', e.target.value) });
   const ribbon = h('div', { class: 'ribbon' },
     group('File', btn('📥 Import', importFile, 'Import .xlsx / .xls / .ods / .csv'), btn('⬇ .xlsx', exportXlsx, 'Export Excel'), btn('⬇ .ods', exportOds), btn('⬇ CSV', exportCsv, 'Export current sheet as CSV'), btn('🖨', () => print(), 'Print')),
+    group('Compatibility', compatibility, btn('Report', compatibilityReport, 'Check newer functions that may not work in Excel 2016')),
     group('Edit', btn('↶', undo, 'Undo'), btn('↷', redo, 'Redo'), btn('✂ Clear', clearRange, 'Clear contents')),
     group('Font', btn('B', () => toggleStyle('b'), 'Bold'), btn('I', () => toggleStyle('i'), 'Italic'), btn('U', () => toggleStyle('u'), 'Underline'), selectBox([['', 'Size'], '10', '12', '14', '16', '20', '24'], (v) => setStyle('fs', v)), color, fill, btn('⌫', () => forRange((s) => Object.keys(s).forEach((k) => delete s[k])), 'Clear formatting')),
     group('Align', btn('⟸', () => setStyle('al', 'left'), 'Align left'), btn('≡', () => setStyle('al', 'center'), 'Center'), btn('⟹', () => setStyle('al', 'right'), 'Align right'), btn('↵ Wrap', () => toggleStyle('wr'), 'Wrap text'), btn('⊞ Merge', () => mergeCells(true), 'Merge & center'), btn('⊟', unmerge, 'Unmerge cells'), selectBox([['', 'Borders'], ['all', 'All borders'], ['bottom', 'Bottom'], ['thick', 'Thick bottom'], ['double', 'Double bottom'], ['none', 'No border']], (v) => setStyle('bd', v === 'none' ? '' : v), 'Borders')),
@@ -763,5 +780,6 @@ export async function mount(view, params) {
 
   // expose minimal API for tests/macros
   window.__rrrSheets = { setRaw: (ref, v) => { const p = parseRef(ref); setRaw(p.r, p.c, v); }, value: (ref) => { const p = parseRef(ref); return fmtVal(getVal(p.r, p.c)); }, select: (ref) => { const p = parseRef(ref); select(p.r, p.c); }, selectRange: (a, b, at) => { const p = parseRef(a), q = parseRef(b), z = at ? parseRef(at) : p; sel = { r1: p.r, c1: p.c, r2: q.r, c2: q.c }; act = { r: z.r, c: z.c }; paintSel(); }, book: () => book, render: () => renderGrid() };
-  return () => { removeEventListener('mouseup', mu); ac.remove(); ctxMenu.remove(); fb.bar._cleanup(); charts.forEach((c) => c.chart.destroy()); hf?.destroy(); delete window.__rrrSheets; };
+  const autoSaveTimer = setInterval(() => { if (fb.id) fb.save(true).catch(() => {}); }, 20000);
+  return () => { clearInterval(autoSaveTimer); if (fb.id) fb.save(true).catch(() => {}); removeEventListener('mouseup', mu); ac.remove(); ctxMenu.remove(); fb.bar._cleanup(); charts.forEach((c) => c.chart.destroy()); hf?.destroy(); delete window.__rrrSheets; };
 }

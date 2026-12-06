@@ -15,6 +15,9 @@ export const APPS = [
   { id: 'developer', icon: '</>', color: '#334155', load: () => import('./apps/developer.js') },
   { id: 'compare', icon: '⇄', color: '#ca8a04', load: () => import('./apps/compare.js') },
   { id: 'ai', icon: 'AI', color: '#db2777', load: () => import('./apps/aihub.js') },
+  { id: 'notes', icon: 'N', color: '#0f766e', load: () => import('./apps/notes.js') },
+  { id: 'outlook', icon: 'O', color: '#2563eb', load: () => import('./apps/outlook.js') },
+  { id: 'settings', icon: '⚙', color: '#475569', load: () => import('./apps/settings.js') },
 ];
 const PAGES = { download: () => import('./pages/download.js'), about: () => import('./pages/about.js'), account: () => import('./pages/account.js') };
 
@@ -33,7 +36,7 @@ async function route() {
     if (app) {
       view.className = 'appview app-' + app.id;
       $('#apptitle').textContent = t(app.id);
-      document.title = t(app.id) + ' · RRR Sheets 2026';
+      document.title = t(app.id) + ' · RRR Office 2026';
       view.append(h('div', { class: 'loading' }, 'Loading…'));
       const mod = await app.load();
       view.innerHTML = '';
@@ -43,7 +46,7 @@ async function route() {
       const mod = await PAGES[path]();
       mod.mount(view, { APPS, appIcon });
     } else {
-      document.title = 'RRR Sheets 2026 · RRR Tech Limited';
+      document.title = 'RRR Office 2026 · RRR Tech Limited';
       view.className = 'page portal'; if (lang === 'ur') view.dir = 'rtl';
       await portal(view);
     }
@@ -58,34 +61,59 @@ const LABEL = Object.fromEntries(APPS.map((a) => [a.id, a]));
 async function portal(view) {
   const hr = new Date().getHours();
   const greet = lang === 'ur' ? t('welcome') : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
-  const hero = h('section', { class: 'hero' },
-    h('div', {}, h('h1', {}, greet), h('p', {}, t('tagline')),
-      h('div', { class: 'hero-actions' },
-        installBtn(),
-        h('a', { class: 'button', href: '#/download' }, '⬇ ' + t('download')))),
-    h('img', { src: './icons/icon-256.png', alt: 'RRR', class: 'hero-logo', width: 120, height: 120 }));
-  const grid = h('section', { class: 'launcher' });
-  for (const a of APPS) grid.append(h('a', { class: 'launch', href: '#/' + a.id }, appIcon(a, 56), h('b', {}, t(a.id)), h('small', {}, t(a.id + 'D'))));
-  const recentWrap = h('section', { class: 'recent' }, h('div', { class: 'recent-head' }, h('h2', {}, t('recent')), h('input', { type: 'search', placeholder: t('search'), oninput: (e) => render(e.target.value) })));
+  const search = h('input', { class: 'office-search', type: 'search', placeholder: 'Search apps and recent files…', 'aria-label': 'Search apps and recent files' });
+  const hero = h('section', { class: 'office-welcome' },
+    h('div', { class: 'office-welcome-copy' },
+      h('span', { class: 'office-eyebrow' }, 'RRR OFFICE 2026 · WORKSPACE'),
+      h('h1', {}, greet),
+      h('p', {}, 'Create documents, spreadsheets and presentations. Your files stay on this device unless you choose to share or sync them.'),
+      search),
+    h('div', { class: 'office-welcome-mark' }, h('img', { src: './icons/icon-256.png', alt: 'RRR Office', width: 92, height: 92 })));
+  const quick = h('section', { class: 'quick-create' },
+    h('div', { class: 'office-section-head' }, h('h2', {}, 'Create something new'), h('span', { class: 'muted' }, 'Start with a blank file')),
+    h('div', { class: 'create-grid' },
+      h('a', { class: 'create-card', href: '#/docs' }, appIcon(APPS[0], 42), h('span', {}, h('b', {}, 'Blank document'), h('small', {}, 'RRR Word'))),
+      h('a', { class: 'create-card', href: '#/sheets' }, appIcon(APPS[1], 42), h('span', {}, h('b', {}, 'Blank workbook'), h('small', {}, 'RRR Excel'))),
+      h('a', { class: 'create-card', href: '#/slides' }, appIcon(APPS[2], 42), h('span', {}, h('b', {}, 'Blank presentation'), h('small', {}, 'RRR PowerPoint')))));
+  const grid = h('section', { class: 'office-apps' },
+    h('div', { class: 'office-section-head' }, h('h2', {}, 'Your applications'), h('span', { class: 'muted' }, 'Open each tool independently')),
+    h('div', { class: 'launcher' }));
+  const appGrid = grid.querySelector('.launcher');
+  for (const a of APPS) {
+    const card = h('a', { class: 'launch', href: '#/' + a.id, 'data-app-search': (t(a.id) + ' ' + t(a.id + 'D') + ' ' + a.id).toLowerCase() },
+      appIcon(a, 48), h('b', {}, t(a.id)), h('small', {}, t(a.id + 'D')));
+    appGrid.append(card);
+  }
+  const recentWrap = h('section', { class: 'recent office-recent' },
+    h('div', { class: 'recent-head' }, h('h2', {}, 'Recent files'), h('span', { class: 'muted' }, 'Stored locally on this device')));
   const table = h('div', { class: 'recent-list' });
   recentWrap.append(table);
   const files = await listFiles();
   function render(q = '') {
     table.innerHTML = '';
     const f2 = files.filter((f) => f.name.toLowerCase().includes(q.toLowerCase()));
-    if (!f2.length) table.append(h('p', { class: 'muted' }, t('noFiles')));
+    if (!f2.length) table.append(h('p', { class: 'muted' }, q ? 'No matching recent files.' : 'Your recent files will appear here.'));
     for (const f of f2.slice(0, 50)) {
       const a = LABEL[f.app]; if (!a) continue;
       table.append(h('div', { class: 'recent-row' },
         appIcon(a, 28), h('a', { href: `#/${f.app}?id=${f.id}` }, f.name), h('small', {}, t(f.app)), h('small', {}, new Date(f.updated).toLocaleString()),
-        h('button', { class: 'tb', title: t('delete'), onclick: async (e) => { if (confirm(t('delete') + ' "' + f.name + '"?')) { await deleteFile(f.id); files.splice(files.indexOf(f), 1); render(q); } } }, '🗑')));
+        h('button', { class: 'tb', title: t('delete'), onclick: async () => { if (confirm(t('delete') + ' "' + f.name + '"?')) { await deleteFile(f.id); files.splice(files.indexOf(f), 1); render(q); } } }, '🗑')));
     }
   }
   render();
-  view.append(hero, h('h2', { class: 'sect' }, t('apps')), grid, recentWrap,
-    h('footer', { class: 'foot' }, h('div', {}, 'Powered by ', h('b', {}, 'RRR Tech Limited'), ' · © 2026'), h('div', { class: 'foot-links' }, h('a', { href: '#/about' }, t('about')), h('a', { href: '#', onclick: (e) => { e.preventDefault(); openFeedback(); } }, 'Send feedback'), h('a', { href: siteUrl('/privacy/'), target: '_blank', rel: 'noopener' }, 'Privacy'), h('a', { href: siteUrl('/terms/'), target: '_blank', rel: 'noopener' }, 'Terms'), h('a', { href: siteUrl('/licenses/'), target: '_blank', rel: 'noopener', class: 'tiny' }, 'Licences'))));
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    appGrid.querySelectorAll('.launch').forEach((card) => { card.hidden = !!q && !card.dataset.appSearch.includes(q); });
+    render(q);
+  });
+  view.append(hero, quick, grid, recentWrap,
+    h('footer', { class: 'foot' }, h('div', {}, 'Powered by ', h('b', {}, 'RRR Tech Limited'), ' · © 2026'),
+      h('div', { class: 'foot-links' }, h('a', { href: '#/about' }, t('about')),
+        h('a', { href: '#', onclick: (e) => { e.preventDefault(); openFeedback(); } }, 'Send feedback'),
+        h('a', { href: siteUrl('/privacy/'), target: '_blank', rel: 'noopener' }, 'Privacy'),
+        h('a', { href: siteUrl('/terms/'), target: '_blank', rel: 'noopener' }, 'Terms'),
+        h('a', { href: siteUrl('/licenses/'), target: '_blank', rel: 'noopener', class: 'tiny' }, 'Licences'))));
 }
-
 // PWA install prompt
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.querySelectorAll('.installbtn').forEach((b) => (b.hidden = false)); });

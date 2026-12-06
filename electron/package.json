@@ -1,8 +1,8 @@
 {
   "name": "rrr-sheets-2026",
-  "productName": "RRR Sheets 2026",
-  "version": "2.0.0",
-  "description": "RRR Sheets 2026 - free offline office suite. Powered by RRR Tech Limited.",
+  "productName": "RRR Office 2026",
+  "version": "2.8.0",
+  "description": "RRR Office 2026 - free-first offline office suite. Powered by RRR Tech Limited.",
   "author": {
     "name": "RRR Tech Limited",
     "email": "admin@aimarkaz.xyz"
@@ -11,16 +11,16 @@
   "license": "GPL-3.0-or-later",
   "main": "main.cjs",
   "scripts": {
-    "copy-web": "rm -rf app && cp -r ../dist app && rm -rf app/downloads app/shots app/_worker.js app/og-image.png",
+    "copy-web": "node copy-web.cjs",
     "start": "npm run copy-web && electron .",
     "dist:linux": "npm run copy-web && electron-builder --linux AppImage",
-    "dist:win": "npm run copy-web && electron-builder --win nsis",
+    "dist:win": "npm run copy-web && electron-builder --win nsis --x64",
     "dist:mac": "npm run copy-web && electron-builder --mac dmg"
   },
   "build": {
     "appId": "com.rrrtech.sheets2026",
-    "productName": "RRR Sheets 2026",
-    "copyright": "Copyright \u00a9 2026 RRR Tech Limited",
+    "productName": "RRR Office 2026",
+    "copyright": "Copyright © 2026 RRR Tech Limited",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -31,7 +31,7 @@
       "app/**/*",
       "package.json"
     ],
-    "artifactName": "RRR-Sheets-2026-${version}-${os}-${arch}.${ext}",
+    "artifactName": "RRR-Office-2026-${version}-${os}-${arch}.${ext}",
     "fileAssociations": [],
     "linux": {
       "target": [
@@ -51,7 +51,7 @@
         }
       ],
       "icon": "build/icon.ico",
-      "legalTrademarks": "RRR Sheets and RRR Tech Limited are trademarks of RRR Tech Limited",
+      "legalTrademarks": "RRR Office and RRR Tech Limited are trademarks of RRR Tech Limited",
       "signtoolOptions": {
         "publisherName": "RRR Tech Limited"
       }
@@ -62,12 +62,13 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "RRR Sheets 2026",
-      "artifactName": "RRR-Sheets-2026-Setup-${version}.${ext}",
+      "shortcutName": "RRR Office 2026",
+      "artifactName": "RRR-Office-2026-Setup-${version}.${ext}",
       "license": "build/license.txt",
-      "uninstallDisplayName": "RRR Sheets 2026 (Powered by RRR Tech Limited)",
+      "uninstallDisplayName": "RRR Office 2026 (Powered by RRR Tech Limited)",
       "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico"
+      "uninstallerIcon": "build/icon.ico",
+      "include": "installer.nsh"
     },
     "mac": {
       "target": [
@@ -78,7 +79,13 @@
     }
   },
   "devDependencies": {
-    "electron": "^45.5.0",
+    "electron": "^45.6.1",
     "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "glob": "14.0.6",
+    "minimatch": "11.0.10",
+    "tar": "8.1.3"
   }
 }

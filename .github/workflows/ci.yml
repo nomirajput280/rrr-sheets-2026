@@ -1,0 +1,114 @@
+name: Build and verify RRR Office
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+          - os: ubuntu-latest
+            target: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Restore binary assets
+        run: node tools/restore-assets.cjs
+      - name: Resolve patched web dependency overrides
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Install web dependencies
+        run: npm ci
+      - name: Enforce web dependency security gate
+        run: npm audit --audit-level=moderate
+      - name: Report dependency audit findings
+        shell: bash
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const a=require('./npm-audit.json'); console.log(JSON.stringify({total:a.metadata?.vulnerabilities,packages:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}))},null,2))"
+      - name: Build web app and Cloudflare Pages output
+        run: npm run build
+      - name: Resolve patched desktop dependency overrides
+        working-directory: electron
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Install desktop dependencies
+        working-directory: electron
+        run: npm ci
+      - name: Enforce desktop dependency security gate
+        working-directory: electron
+        run: npm audit --audit-level=moderate
+      - name: Verify reference centre and offline artifacts
+        run: node test/reference-smoke.cjs
+      - name: Verify enterprise calendar, backup and module flows
+        run: node test/enterprise-smoke.cjs
+      - name: Verify office file-format engines
+        run: node test/format-smoke.cjs
+      - name: Verify Windows x64 packaging configuration
+        if: matrix.target == 'win'
+        shell: pwsh
+        run: |
+          $package = Get-Content electron/package.json -Raw | ConvertFrom-Json
+          $arch = $package.build.win.target[0].arch
+          if ($arch -notcontains 'x64') { throw 'Windows installer must target x64.' }
+          Write-Host 'Windows installer architecture: x64'
+      - name: Build desktop installer
+        working-directory: electron
+        run: npm run dist:${{ matrix.target }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Smoke test Windows installer install and uninstall
+        if: matrix.target == 'win'
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem electron/dist/*.exe | Select-Object -First 1
+          if (-not $installer) { throw "Windows installer was not generated." }
+          $installDir = Join-Path $env:RUNNER_TEMP "rrr-office-install-smoke"
+          Start-Process -FilePath $installer.FullName -ArgumentList @("/S", "/D=$installDir") -Wait
+          $app = Join-Path $installDir "RRR Office 2026.exe"
+          $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\RRR Tech Limited"
+          $shortcuts = @("RRR Office 2026","RRR Word","RRR Excel","RRR PowerPoint","RRR Publisher","RRR Access","RRR Developer","RRR Data Compare","RRR AI Hub","RRR OneNote","RRR Outlook","Workspace & Backup")
+          foreach ($name in $shortcuts) {
+            if (-not (Test-Path (Join-Path $startMenu ($name + ".lnk")))) { throw "Missing Start Menu shortcut: $name" }
+          }
+          if (-not (Test-Path $app)) {
+            Get-ChildItem -Force $installDir -ErrorAction SilentlyContinue | Format-Table FullName
+            throw "RRR Office executable was not found after installation."
+          }
+          $uninstaller = Join-Path $installDir "Uninstall RRR Office 2026.exe"
+          if (-not (Test-Path $uninstaller)) { throw "Uninstaller was not generated." }
+          Start-Process -FilePath $uninstaller -ArgumentList "/S" -Wait
+          if (Test-Path $installDir) { throw "Installer did not remove the application directory." }
+          if (Test-Path $startMenu) { throw "Installer did not remove its Start Menu shortcuts." }
+      - name: Commit audited dependency lockfiles
+        if: matrix.target == 'linux' && github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json electron/package-lock.json
+          if git diff --cached --quiet; then
+            echo "Dependency lockfiles already clean."
+          else
+            git commit -m "chore(security): apply audited dependency updates"
+            git fetch origin "${GITHUB_HEAD_REF}"
+            git rebase "origin/${GITHUB_HEAD_REF}"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
+      - name: Upload test installer
+        uses: actions/upload-artifact@v5
+        with:
+          name: rrr-office-${{ matrix.target }}-${{ github.sha }}
+          path: |
+            electron/dist/*.exe
+            electron/dist/*.AppImage
+          if-no-files-found: error
