@@ -65,15 +65,15 @@ The CI installer smoke test runs on a Windows Server 2025 GitHub-hosted runner. 
 
 | Check | Evidence | Status |
 |---|---|---|
-| Web production build | GitHub Actions run #71 | Passed |
-| Windows x64 installer build | Run #71 | Passed |
-| Windows install/uninstall + Start Menu checks | Run #71 | Passed |
-| Linux x64 AppImage build | Run #71 | Passed |
-| Reference/offline smoke tests | Run #71 | Passed |
-| Calendar/backup/module regression tests | Run #71 | Passed |
-| Office file-format engine tests | Run #71 | Passed |
-| Dependency security audit | Run #71 reported 6 fixable findings | Not signed off |
-| Updated remediation workflow | CI runs #73–#75 | Under verification; #73 failed, #74/#75 started after changes |
+| Web production build | GitHub Actions run #82 | Passed |
+| Windows x64 installer build | Run #82 | Passed |
+| Windows install/uninstall + Start Menu checks | Run #82 | Passed |
+| Linux x64 AppImage build | Run #82 | Passed |
+| Reference/offline smoke tests | Run #82 | Passed |
+| Calendar/backup/module regression tests | Run #82 | Passed |
+| Office file-format engine tests | Run #82 | Passed |
+| Dependency security audit | Run #82 reported 6 fixable findings | Not signed off |
+| Audited dependency lockfiles | Run #82 — patched versions committed to branch | Passed |
 | Physical Windows 10/11 QA | Not available in hosted CI evidence | Pending |
 | PR merge and Cloudflare production deploy | PR #3 remains draft/open | Pending |
 | Public signed installers / app store approvals | Not completed | Pending |
