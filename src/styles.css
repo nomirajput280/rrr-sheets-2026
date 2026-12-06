@@ -350,3 +350,6 @@ textarea.notes{height:86px;flex:0 0 86px;margin:0;border:0;border-top:1px solid 
 }
 
 .compat-warning{color:#b45309;font-weight:700}
+
+.launcher .launch { border-top:3px solid #258678; }
+.launcher .launch:focus-visible { outline:3px solid #258678; outline-offset:3px; }

@@ -48,3 +48,8 @@ footer{background:#0b1430;color:#aeb9d6;padding:60px 0 28px;margin-top:40px;font
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.float{animation:none}*{scroll-behavior:auto}}
 @media(max-width:980px){.hero .wrap,.split{grid-template-columns:1fr}.split.rev>:first-child{order:0}.apps{grid-template-columns:repeat(2,1fr)}.dl{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}footer .cols{grid-template-columns:1fr 1fr}.mock{transform:none}}
 @media(max-width:720px){.nav nav{display:none;position:absolute;top:66px;left:0;right:0;background:#0b1430;flex-direction:column;padding:10px;align-items:stretch}.nav nav.open{display:flex}.menu{display:block;margin-left:auto}.apps,.dl{grid-template-columns:1fr}.prose{padding:26px 20px}section{padding:60px 0}.ctaband{padding:36px 22px}.hero{padding:56px 0}table.cmp th,table.cmp td{padding:10px;font-size:14px}.float{display:none}}
+
+.hero { background: radial-gradient(ellipse at 85% 8%, #255956, transparent 55%), linear-gradient(130deg,#101d36,#153e40); }
+.hero .grad { background-image:linear-gradient(95deg,#99f0d3,#f3cf89); }
+#features-grid .card { display:flex; flex-direction:column; align-items:flex-start; border-top:3px solid #218270; }
+#features-grid .card a { margin-top:auto; padding-top:.75rem; font-weight:650; }
