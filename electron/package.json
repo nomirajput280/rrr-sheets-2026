@@ -20,7 +20,7 @@
   "build": {
     "appId": "com.rrrtech.sheets2026",
     "productName": "RRR Sheets 2026",
-    "copyright": "Copyright \u00a9 2026 RRR Tech Limited",
+    "copyright": "Copyright © 2026 RRR Tech Limited",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -67,7 +67,8 @@
       "license": "build/license.txt",
       "uninstallDisplayName": "RRR Sheets 2026 (Powered by RRR Tech Limited)",
       "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico"
+      "uninstallerIcon": "build/icon.ico",
+      "include": "installer.nsh"
     },
     "mac": {
       "target": [
