@@ -73,3 +73,50 @@ Evolve the existing RRR Sheets 2026 repository into a cross-platform office suit
 
 ## Version acceptance gates
 A version is complete only when its documented acceptance tests pass, CI artifacts are retained, and release notes identify known limitations. Do not mark a platform available until its signed or installable artifact has been produced and tested on that platform.
+
+## Delivery roadmap: v2.2 → v2.8
+
+These are release gates, not claims that the features already exist. Each release must be built from the previous accepted release and pass its own tests before the version is advanced.
+
+### v2.2 — Word and Excel reliability
+- Complete core document and workbook workflows: create/open/save, autosave recovery, undo/redo, find/replace, sheet/workbook management and print/export preview.
+- Add DOCX/XLSX import-export fixtures and round-trip tests; preserve formulas, styles, merged cells, tables and images where supported.
+- Add Excel 2016 compatibility mode and clearly mark functions that require newer Excel versions.
+- Acceptance: automated document/workbook regression suite, no data-loss on reload, and documented unsupported-format warnings.
+
+### v2.3 — PowerPoint and Publisher
+- Add slide master/layout editing, reusable themes, speaker notes and reliable PPTX export.
+- Add Publisher page setup, bleed/margins, guides, layers, templates and print-ready PDF/image export.
+- Acceptance: PPTX/PDF export fixtures, print-dimension tests and keyboard-accessible editing flows.
+
+### v2.4 — Access and data management
+- Add relational table designer, primary/foreign keys, indexes, query editor, saved queries, forms and report layouts on SQLite.
+- Add CSV/SQLite import-export, schema comparison, backup/restore and migration safeguards.
+- Acceptance: SQL/schema integration tests, transaction rollback tests and verified backup restoration.
+
+### v2.5 — Outlook and OneNote foundations
+- Build local-first notebooks, sections, pages, tags, attachments and search.
+- Add email/calendar integration through supported IMAP/SMTP, CalDAV and OAuth providers; credentials must use OS secure storage where available.
+- Acceptance: offline queue tests, account-removal/data-deletion tests and provider-specific integration tests. Do not store mailbox passwords in plain text.
+
+### v2.6 — Developer and interoperability
+- Add a permissioned automation runtime for scripts/macros, isolated preview, console, project workspace and reusable templates.
+- Expand file-format compatibility reporting, batch conversion, data import/query transforms and cross-module copy/paste.
+- Acceptance: sandbox escape tests, malicious-file fixtures, import-size limits and end-to-end cross-module workflows.
+
+### v2.7 — AI Hub and collaboration
+- Add explicit provider routing, session-scoped BYOK by default, user-visible provider/cost controls and local model integration where supported.
+- Add opt-in cloud sync/collaboration with conflict resolution, sharing permissions, audit history and export/delete controls.
+- Acceptance: secret-leak scans, consent tests, offline fallback tests and multi-device conflict tests. No hidden paid API calls.
+
+### v2.8 — Enterprise hardening and release
+- Complete role/permission controls, policy settings, backup/restore, versioned migrations, diagnostics and accessibility/localization pass.
+- Produce reproducible Windows x64 and Linux builds; separately validate macOS and Android. Build/sign iOS only on the required Apple toolchain and credentials.
+- Add clean-install, upgrade, uninstall, offline restart, data-recovery, dependency audit and security regression suites.
+- Acceptance: every platform is labelled only when its installable/signed artifact has been produced and tested. App Store / Play Store availability is not claimed until store approval is received.
+
+### Cross-release rules
+- Never mark a roadmap item complete from a UI mock or placeholder alone; require working behavior plus automated or documented acceptance evidence.
+- Preserve existing user data and the current app identity during upgrades; database migrations must be reversible or backed up.
+- Keep the GPL-3.0-or-later license and publish source corresponding to each distributed release.
+- Keep production deployment separate from branch CI. Deploy only after the release candidate passes its platform-specific gates.
