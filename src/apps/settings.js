@@ -30,7 +30,7 @@ export async function mount(view) {
     }catch(e){result.textContent='Encrypted backup failed: '+e.message;}
   };
   const importAll=async()=>{
-    const f=await pickFile('.json','text');if(!f)return;
+    const f=await pickFile('.json,.rrrbackup','text');if(!f)return;
     try{
       const raw=JSON.parse(f.data);
       let b;
