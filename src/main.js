@@ -33,7 +33,7 @@ async function route() {
     if (app) {
       view.className = 'appview app-' + app.id;
       $('#apptitle').textContent = t(app.id);
-      document.title = t(app.id) + ' · RRR Sheets 2026';
+      document.title = t(app.id) + ' · RRR Office 2026';
       view.append(h('div', { class: 'loading' }, 'Loading…'));
       const mod = await app.load();
       view.innerHTML = '';
@@ -43,7 +43,7 @@ async function route() {
       const mod = await PAGES[path]();
       mod.mount(view, { APPS, appIcon });
     } else {
-      document.title = 'RRR Sheets 2026 · RRR Tech Limited';
+      document.title = 'RRR Office 2026 · RRR Tech Limited';
       view.className = 'page portal'; if (lang === 'ur') view.dir = 'rtl';
       await portal(view);
     }
