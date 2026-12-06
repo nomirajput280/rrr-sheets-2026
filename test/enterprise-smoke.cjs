@@ -13,11 +13,11 @@ const path = require('node:path');
     'UID:event-1@rrr-office','DTSTART:20261206T100000Z','DTEND:20261206T110000Z',
     'SUMMARY:Planning\\, review','LOCATION:Office\\; Room 2','DESCRIPTION:Line one\\nLine two',
     'END:VEVENT','END:VCALENDAR'
-  ].join('\\r\\n'));
+  ].join('\r\n'));
   assert.equal(events.length, 1);
   assert.equal(events[0].title, 'Planning, review');
   assert.equal(events[0].location, 'Office; Room 2');
-  assert.equal(events[0].notes, 'Line one\\nLine two');
+  assert.equal(events[0].notes, 'Line one\nLine two');
   assert.equal(events[0].start, '2026-12-06T10:00:00.000Z');
   const roundTrip = parseICS(buildICS(events, 'Test calendar'));
   assert.equal(roundTrip.length, 1);
