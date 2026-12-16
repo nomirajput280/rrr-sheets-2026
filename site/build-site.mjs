@@ -10,8 +10,8 @@ const hash = (f) => crypto.createHash('sha1').update(fs.readFileSync(f)).digest(
 fs.mkdirSync(path.join(DIST, 'site'), { recursive: true });
 for (const f of ['site.css', 'site.js']) fs.copyFileSync(path.join(ROOT, 'site', f), path.join(DIST, 'site', f));
 const CSSV = hash(path.join(ROOT, 'site/site.css')), JSV = hash(path.join(ROOT, 'site/site.js'));
-const KEYWORDS = 'MS Office alternative free, free Microsoft Office alternative, free Excel alternative Pakistan, free Word alternative, free PowerPoint alternative, offline office suite, free office software download, RRR Office, RRR Tech Limited, Pakistani office software, مفت آفس سافٹ ویئر, ایم ایس آفس کا متبادل, مفت ایکسل, اردو آفس';
-const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: 'RRR Tech Limited', url: SITE + '/', logo: SITE + '/icons/icon-512.png', email: 'admin@aimarkaz.xyz', sameAs: [REPO] };
+const KEYWORDS = 'MS Office alternative free, free Microsoft Office alternative, free Excel alternative Pakistan, free Word alternative, free PowerPoint alternative, offline office suite, free office software download, RRR Office, Nexora Tech, Pakistani office software, مفت آفس سافٹ ویئر, ایم ایس آفس کا متبادل, مفت ایکسل, اردو آفس';
+const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: 'Nexora Tech', url: SITE + '/', logo: SITE + '/icons/icon-512.png', email: 'admin@aimarkaz.xyz', sameAs: [REPO] };
 
 function layout({ path: p, title, desc, body, jsonld = [], h1 }) {
   const url = SITE + p; const ld = [{ '@context': 'https://schema.org', ...ORG }, ...jsonld.map((j) => ({ '@context': 'https://schema.org', ...j }))];
@@ -27,9 +27,9 @@ function layout({ path: p, title, desc, body, jsonld = [], h1 }) {
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="en" href="${url}"><link rel="alternate" hreflang="ur" href="${url}"><link rel="alternate" hreflang="x-default" href="${url}">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="author" content="RRR Tech Limited">
+<meta name="author" content="Nexora Tech">
 <meta name="theme-color" content="#0b1430">
-<meta property="og:type" content="website"><meta property="og:site_name" content="RRR Office 2026"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="RRR Office 2026, free offline office suite by RRR Tech Limited"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ur_PK">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RRR Office 2026"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="RRR Office 2026, free offline office suite by Nexora Tech"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ur_PK">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE}/og-image.png">
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/icons/icon-180.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/site/site.css?v=${CSSV}">
@@ -38,7 +38,7 @@ function layout({ path: p, title, desc, body, jsonld = [], h1 }) {
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="nav"><div class="wrap">
-<a class="brand" href="/"><img src="/icons/icon-64.png" width="36" height="36" alt=""><span>RRR Office 2026<small>by RRR Tech Limited</small></span></a>
+<a class="brand" href="/"><img src="/icons/icon-64.png" width="36" height="36" alt=""><span>RRR Office 2026<small>by Nexora Tech</small></span></a>
 <button class="menu" type="button" aria-label="Menu" aria-controls="main-nav" aria-expanded="false">☰</button>
 <nav id="main-nav" aria-label="Main"><a href="/#apps">Apps</a><a href="/#features">Features</a><a href="/app.html#/ai-office">Office AI</a><a href="/#compare">Compatibility</a><a href="/reference/">Shortcuts & formulas</a><a href="/download/">Download</a><a class="btn p sm" href="/app.html">Open web app</a></nav>
 </div></header>
@@ -52,7 +52,7 @@ ${body}
 <div><h4>Company</h4><a href="/about/">About</a><a href="/contact/">Contact & feedback</a><a href="mailto:admin@aimarkaz.xyz">admin@aimarkaz.xyz</a></div>
 <div><h4>Legal</h4><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a></div>
 </div>
-<div class="powered"><span>© ${new Date().getFullYear()} RRR Tech Limited. Powered by <b>RRR Tech Limited</b>.</span><span class="small">Microsoft Office, Word, Excel and PowerPoint are trademarks of Microsoft. RRR Office is independent and not affiliated with Microsoft.<a href="/licenses/">Licences</a><a href="${REPO}" rel="noopener">Source</a></span></div>
+<div class="powered"><span>© ${new Date().getFullYear()} RRR Tech Limited. Powered by <b>Nexora Tech</b>.</span><span class="small">Microsoft Office, Word, Excel and PowerPoint are trademarks of Microsoft. RRR Office is independent and not affiliated with Microsoft.<a href="/licenses/">Licences</a><a href="${REPO}" rel="noopener">Source</a></span></div>
 </div></footer>
 <script src="/site/site.js?v=${JSV}" defer></script>
 </body>
@@ -67,7 +67,7 @@ const SOFTWARE = { '@type': 'SoftwareApplication', name: 'RRR Office 2026', appl
 // ---------- HOME ----------
 const faqLD = { '@type': 'FAQPage', mainEntity: HOME_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 const home = buildHomepage({ version: VER, esc, shot });
-page('index.html', layout({ path: '/', title: 'RRR Office 2026: Free MS Office Alternative, Works Offline | RRR Tech Limited', desc: 'Free office suite for documents, spreadsheets, presentations, publishing and data tools. Download for Windows and Linux or use the web app. No account required.', body: home, jsonld: [SOFTWARE, faqLD, { '@type': 'WebSite', name: 'RRR Office 2026', url: SITE + '/', publisher: { '@id': SITE + '/#org' }, inLanguage: ['en', 'ur'] }] }));
+page('index.html', layout({ path: '/', title: 'RRR Office 2026: Free MS Office Alternative, Works Offline | Nexora Tech', desc: 'Free office suite for documents, spreadsheets, presentations, publishing and data tools. Download for Windows and Linux or use the web app. No account required.', body: home, jsonld: [SOFTWARE, faqLD, { '@type': 'WebSite', name: 'RRR Office 2026', url: SITE + '/', publisher: { '@id': SITE + '/#org' }, inLanguage: ['en', 'ur'] }] }));
 
 // ---------- DOWNLOAD ----------
 const steps = { windows: ['Download the installer.', 'Verify the SHA-256 checksum against the official GitHub release before opening the installer.', 'Follow the installer, then open RRR Office or an individual app from the RRR Tech Limited folder in Start.'], android: ['Open the web app in Chrome on your Android device.', 'Open Chrome’s menu and tap Install app or Add to Home screen.', 'Open RRR Office from your home screen.'], linux: ['Download the AppImage.', 'Make it executable: chmod +x RRR-Office-2026-linux-x86_64.AppImage', 'Double-click it or run it from a terminal.'], mac: ['Open the web app in Safari or Chrome.', 'Safari: File → Add to Dock. Chrome/Edge: click the install icon in the address bar.', 'Install as a web app when your browser offers the option. This is not a native macOS package.'], ios: ['Open the web app in Safari.', 'Tap Share → Add to Home Screen.', 'Open RRR Office from your home screen. Let it finish loading before working offline.'] };
@@ -82,8 +82,8 @@ page('download/index.html', layout({ path: '/download/', title: 'Download RRR Of
 </div></section>` }));
 
 // ---------- ABOUT ----------
-page('about/index.html', layout({ path: '/about/', title: 'About RRR Office 2026 & RRR Tech Limited: a Free Office Suite from Pakistan', desc: 'RRR Office 2026 is a free, private, offline office suite by RRR Tech Limited: a powerful alternative to Microsoft Office for students, businesses and families.', body: `
-<div class="page-h"><div class="wrap"><h1>Office software that belongs to everyone</h1><p>RRR Office 2026 is built by RRR Tech Limited with one goal: give every student, teacher, shopkeeper, freelancer and business a complete office suite that is free, private and works without internet.</p></div></div>
+page('about/index.html', layout({ path: '/about/', title: 'About RRR Office 2026 & Nexora Tech: a Free Office Suite from Pakistan', desc: 'RRR Office 2026 is a free, private, offline office suite by Nexora Tech: a powerful alternative to Microsoft Office for students, businesses and families.', body: `
+<div class="page-h"><div class="wrap"><h1>Office software that belongs to everyone</h1><p>RRR Office 2026 is presented by Nexora Tech with one goal: give every student, teacher, shopkeeper, freelancer and business a complete office suite that is free, private and works without internet.</p></div></div>
 <section><div class="wrap">
 <div class="split"><div class="reveal"><h3>Why we built it</h3><p>Office software is essential for school, work and business, but subscriptions are expensive and many people work where the internet is slow or unavailable. We wanted an office suite that you can download once and use anywhere, in English or Urdu, on a laptop or a phone, without ever paying.</p><p>RRR Office 2026 brings eleven tools together: a word processor, spreadsheet, presentations, desktop publishing, a local database, code editor, data comparison, AI hub, local notebooks, calendar, contacts, tasks and email composition.</p></div>${shot('portal', 'All RRR Sheets apps')}</div>
 </div></section>
@@ -98,7 +98,7 @@ page('about/index.html', layout({ path: '/about/', title: 'About RRR Office 2026
 <article class="card reveal"><div class="ic">🔑</div><h3>Your own product key</h3><p>Each installation activates itself automatically with a unique Free Edition key.</p></article>
 <article class="card reveal"><div class="ic">🧩</div><h3>Open source</h3><p>Built on trusted open-source technology. Anyone can review the code.</p></article>
 </div></div></section>
-<section><div class="wrap"><div class="prose reveal"><h2>About RRR Tech Limited</h2><p>RRR Tech Limited is a Pakistani technology company building useful, accessible software and AI tools. RRR Office 2026 is our flagship productivity product.</p><h2>Our promise</h2><ul><li>RRR Office 2026 will stay free for personal, educational and business use.</li><li>We do not sell your data. Normal editing does not upload your documents.</li><li>We listen. Every feedback message is read by our team. <a href="/contact/">Send yours</a>.</li></ul><p style="color:var(--muted);font-size:14px">Microsoft, Word, Excel, PowerPoint, Publisher and Access are trademarks of Microsoft Corporation. RRR Office 2026 is an independent product and is not affiliated with, endorsed by or sponsored by Microsoft. AI service names belong to their owners.</p></div></div></section>` }));
+<section><div class="wrap"><div class="prose reveal"><h2>About Nexora Tech</h2><p>Nexora Tech is a Pakistani technology brand building useful, accessible software and AI tools. RRR Office 2026 is our flagship productivity product.</p><h2>Our promise</h2><ul><li>RRR Office 2026 will stay free for personal, educational and business use.</li><li>We do not sell your data. Normal editing does not upload your documents.</li><li>We listen. Every feedback message is read by our team. <a href="/contact/">Send yours</a>.</li></ul><p style="color:var(--muted);font-size:14px">Microsoft, Word, Excel, PowerPoint, Publisher and Access are trademarks of Microsoft Corporation. RRR Office 2026 is an independent product and is not affiliated with, endorsed by or sponsored by Microsoft. AI service names belong to their owners.</p></div></div></section>` }));
 
 // ---------- PRIVACY ----------
 const prose = (p, title, desc, h1, sub, inner) => page(p.slice(1) + 'index.html', layout({ path: p, title, desc, body: `<div class="page-h"><div class="wrap"><h1>${h1}</h1><p>${sub}</p></div></div><section><div class="wrap"><div class="prose">${inner}</div></div></section>` }));
@@ -127,8 +127,8 @@ prose('/terms/', 'Terms of Use | RRR Office 2026', 'Terms of use for RRR Office 
 <h2>10. Changes and contact</h2><p>We may update these terms; the date above shows the latest version. Questions: <a href="mailto:admin@aimarkaz.xyz">admin@aimarkaz.xyz</a>.</p>`);
 
 // ---------- CONTACT ----------
-page('contact/index.html', layout({ path: '/contact/', title: 'Contact & Feedback | RRR Office 2026', desc: 'Send feedback, report a problem or request a feature for RRR Office 2026. Contact RRR Tech Limited.', body: `
-<div class="page-h"><div class="wrap"><h1>Contact & feedback</h1><p>Love something? Found a bug? Need a feature? Tell us. Every message is read by the RRR Tech team.</p></div></div>
+page('contact/index.html', layout({ path: '/contact/', title: 'Contact & Feedback | RRR Office 2026', desc: 'Send feedback, report a problem or request a feature for RRR Office 2026. Contact Nexora Tech.', body: `
+<div class="page-h"><div class="wrap"><h1>Contact & feedback</h1><p>Love something? Found a bug? Need a feature? Tell us. Every message is read by the Nexora Tech team.</p></div></div>
 <section><div class="wrap"><div class="split" style="align-items:start">
 <div class="prose" style="margin:0"><form class="fb" id="feedback-form">
 <div><label>How would you rate RRR Sheets?</label><div class="rate">${[5, 4, 3, 2, 1].map((n) => `<input type="radio" name="rating" id="r${n}" value="${n}"><label for="r${n}" title="${n} star${n > 1 ? 's' : ''}">★</label>`).join('')}</div></div>
@@ -140,7 +140,7 @@ page('contact/index.html', layout({ path: '/contact/', title: 'Contact & Feedbac
 <button class="btn p" type="submit" style="justify-content:center">Send feedback</button><p id="fb-status" role="status" style="margin:0;color:var(--muted)"></p>
 <p style="margin:0;font-size:13px;color:var(--muted)">We store your message and rating to improve RRR Sheets. See our <a href="/privacy/">Privacy Policy</a>.</p>
 </form></div>
-<div><div class="card"><div class="ic">✉️</div><h3>Email</h3><p><a href="mailto:admin@aimarkaz.xyz">admin@aimarkaz.xyz</a></p></div><div class="card" style="margin-top:18px"><div class="ic">🏢</div><h3>RRR Tech Limited</h3><p>Pakistan 🇵🇰</p></div><div class="card" style="margin-top:18px"><div class="ic">🐞</div><h3>Report a bug in the app</h3><p>Inside RRR Sheets, open the 💬 Feedback button in the top bar. It includes your app version automatically.</p></div></div>
+<div><div class="card"><div class="ic">✉️</div><h3>Email</h3><p><a href="mailto:admin@aimarkaz.xyz">admin@aimarkaz.xyz</a></p></div><div class="card" style="margin-top:18px"><div class="ic">🏢</div><h3>Nexora Tech</h3><p>Pakistan 🇵🇰</p></div><div class="card" style="margin-top:18px"><div class="ic">🐞</div><h3>Report a bug in the app</h3><p>Inside RRR Sheets, open the 💬 Feedback button in the top bar. It includes your app version automatically.</p></div></div>
 </div></div></section>` }));
 
 // ---------- LICENCES ----------
