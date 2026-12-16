@@ -52,7 +52,7 @@ ${body}
 <div><h4>Company</h4><a href="/about/">About</a><a href="/contact/">Contact & feedback</a><a href="mailto:admin@aimarkaz.xyz">admin@aimarkaz.xyz</a></div>
 <div><h4>Legal</h4><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a></div>
 </div>
-<div class="powered"><span>© ${new Date().getFullYear()} RRR Tech Limited. Powered by <b>Nexora Tech</b>.</span><span class="small">Microsoft Office, Word, Excel and PowerPoint are trademarks of Microsoft. RRR Office is independent and not affiliated with Microsoft.<a href="/licenses/">Licences</a><a href="${REPO}" rel="noopener">Source</a></span></div>
+<div class="powered"><span>© ${new Date().getFullYear()} RRR Tech Limited. All rights reserved except as granted under the applicable licences. Powered by <b>Nexora Tech</b>.</span><span class="small">Microsoft Office, Word, Excel and PowerPoint are trademarks of Microsoft. RRR Office is independent and not affiliated with Microsoft.<a href="/licenses/">Licences</a><a href="${REPO}" rel="noopener">Source</a></span></div>
 </div></footer>
 <script src="/site/site.js?v=${JSV}" defer></script>
 </body>
