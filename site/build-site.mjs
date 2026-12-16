@@ -128,7 +128,7 @@ prose('/terms/', 'Terms of Use | RRR Office 2026', 'Terms of use for RRR Office 
 
 // ---------- CONTACT ----------
 page('contact/index.html', layout({ path: '/contact/', title: 'Contact & Feedback | RRR Office 2026', desc: 'Send feedback, report a problem or request a feature for RRR Office 2026. Contact Nexora Tech.', body: `
-<div class="page-h"><div class="wrap"><h1>Contact & feedback</h1><p>Love something? Found a bug? Need a feature? Tell us. Every message is read by the RRR Tech team.</p></div></div>
+<div class="page-h"><div class="wrap"><h1>Contact & feedback</h1><p>Love something? Found a bug? Need a feature? Tell us. Every message is read by the Nexora Tech team.</p></div></div>
 <section><div class="wrap"><div class="split" style="align-items:start">
 <div class="prose" style="margin:0"><form class="fb" id="feedback-form">
 <div><label>How would you rate RRR Sheets?</label><div class="rate">${[5, 4, 3, 2, 1].map((n) => `<input type="radio" name="rating" id="r${n}" value="${n}"><label for="r${n}" title="${n} star${n > 1 ? 's' : ''}">★</label>`).join('')}</div></div>
